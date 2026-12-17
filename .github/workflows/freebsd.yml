@@ -27,7 +27,10 @@ jobs:
       - name: Build Macaulay2
         shell: freebsd {0}
         run: |
-          cd ~/M2/M2/BUILD/build
+          cd ~/M2/M2
+          # gfan's Makefile hardcodes gcc and g++
+          sed -i '' 's/^BUILDOPTIONS = /BUILDOPTIONS = CC="$(CC)" CXX="$(CXX)" /' libraries/gfan/Makefile.in
+          cd BUILD/build
           ../../autogen.sh
           ../../configure --with-system-gc CPPFLAGS=-I/usr/local/include LDFLAGS=-L/usr/local/lib
           gmake -j$(sysctl -n hw.ncpu)
