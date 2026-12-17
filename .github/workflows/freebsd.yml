@@ -1,0 +1,46 @@
+name: FreeBSD build
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 5"
+
+jobs:
+  freebsd:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        release: ["14", "15"]
+    steps:
+      - name: Start FreeBSD VM
+        uses: vmactions/freebsd-vm@v1
+        with:
+          release: ${{ matrix.release }}
+          mem: 12288
+      - name: Install dependencies
+        shell: freebsd {0}
+        run: |
+          pkg install -y 4ti2 arb autoconf automake bison boehm-gc boost-libs cddlib coin-or-csdp eigen fflas-ffpack flex flint2 frobby gdbm git givaro glpk gmake googletest jansson libffi libtool libxml2 lrslib mpfi mpfr mpsolve nauty ntl onetbb openblas palp pkgconf python3 readline singular topcom
+      - name: Clone repository
+        shell: freebsd {0}
+        run: git clone https://github.com/Macaulay2/M2 -b development --depth 1 ~/M2
+      - name: Build Macaulay2
+        shell: freebsd {0}
+        run: |
+          cd ~/M2/M2/BUILD/build
+          ../../autogen.sh
+          ../../configure --with-system-gc CPPFLAGS=-I/usr/local/include LDFLAGS=-L/usr/local/lib
+          gmake -j$(sysctl -n hw.ncpu)
+      - name: Collect artifacts
+        if: always()
+        shell: freebsd {0}
+        run: |
+          mkdir -p $GITHUB_WORKSPACE/artifacts
+          cd ~/M2/M2/BUILD/build
+          tar cf - config.log libraries/*/build/*/config.log usr-dist/common/share/doc/Macaulay2/*/example-output/*.errors /tmp/M2-*/*.tmp /tmp/M2-*/*.m2 | tar xf - -C $GITHUB_WORKSPACE/artifacts || true
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: freebsd-${{ matrix.release }}-artifacts
+          path: artifacts

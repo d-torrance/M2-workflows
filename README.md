@@ -23,6 +23,11 @@ We build and test Macaulay2 on several RHEL-compatible distributions (AlmaLinux 
 
 [![RHEL build](https://github.com/d-torrance/M2-workflows/actions/workflows/rhel.yml/badge.svg)](https://github.com/d-torrance/M2-workflows/actions/workflows/rhel.yml)
 
+## FreeBSD
+We build and test Macaulay2 on FreeBSD (currently 14 and 15).
+
+[![FreeBSD build](https://github.com/d-torrance/M2-workflows/actions/workflows/freebsd.yml/badge.svg)](https://github.com/d-torrance/M2-workflows/actions/workflows/freebsd.yml)
+
 ## Python
 We build and test Macaulay2 (specifically the `Python` package) against the each version of Python from 3.10 to the most recent development version (currently 3.16).
 
