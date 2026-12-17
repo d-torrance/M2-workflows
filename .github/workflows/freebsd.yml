@@ -20,7 +20,7 @@ jobs:
       - name: Install dependencies
         shell: freebsd {0}
         run: |
-          pkg install -y 4ti2 arb autoconf automake bison boehm-gc boost-libs cddlib coin-or-csdp eigen fflas-ffpack flex flint2 frobby gdbm git givaro glpk gmake googletest gtar jansson libffi libtool libxml2 lrslib mpfi mpfr mpsolve nauty ntl onetbb openblas palp pkgconf python3 readline singular topcom
+          pkg install -y 4ti2 arb autoconf automake bison boehm-gc boost-libs cddlib coin-or-csdp eigen fflas-ffpack flex flint2 frobby gdbm git givaro glpk gmake googletest gtar jansson libffi libtool libxml2 lrslib mpfi mpfr mpsolve nauty ntl onetbb openblas palp pkgconf python3 readline singular texinfo topcom
       - name: Clone repository
         shell: freebsd {0}
         run: git clone https://github.com/Macaulay2/M2 -b development --depth 1 ~/M2
