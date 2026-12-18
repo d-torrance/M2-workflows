@@ -21,7 +21,7 @@ jobs:
       - name: Install dependencies
         shell: freebsd {0}
         run: |
-          pkg install -y 4ti2 arb autoconf automake bison boehm-gc-threaded boost-libs cddlib coin-or-csdp eigen fflas-ffpack flex flint2 frobby gdbm git givaro glpk gmake googletest gtar jansson libffi libnormaliz libtool libxml2 lrslib mpfi mpfr mpsolve nauty ntl onetbb openblas palp pkgconf python3 readline singular texinfo topcom
+          pkg install -y 4ti2 arb autoconf automake bison boehm-gc-threaded boost-libs cddlib coin-or-csdp eigen fflas-ffpack flex flint2 frobby gdbm git givaro glpk gmake googletest gtar jansson libffi libnormaliz libtool libxml2 lrslib mpfi mpfr nauty ntl onetbb openblas palp pkgconf python3 readline singular texinfo topcom
       - name: Clone repository
         shell: freebsd {0}
         run: |
@@ -58,8 +58,8 @@ jobs:
           print roots((x^2 - 1)/x)
           exit 0
           EOF
-          echo "::group::are libc's malloc and free weak?"
-          nm -D /lib/libc.so.7 | grep -w -E "malloc|free|calloc|realloc"
+          echo "::group::linked mpsolve and tcmalloc"
+          ldd $BIN/M2-binary | grep -E "mps|tcmalloc" || echo "neither is a shared library dependency"
           echo "::endgroup::"
           echo "::group::plain run"
           sysctl kern.corefile
@@ -67,10 +67,11 @@ jobs:
           $BIN/M2 -q --stop /tmp/roots.m2; echo "exit status: $?"
           echo "::endgroup::"
           echo "::group::backtrace from core"
-          lldb -b -c M2-binary.core -o "thread backtrace all" $BIN/M2-binary
-          echo "::endgroup::"
-          echo "::group::with libc's malloc (LD_DYNAMIC_WEAK=1)"
-          LD_DYNAMIC_WEAK=1 $BIN/M2 -q --stop /tmp/roots.m2; echo "exit status: $?"
+          # M2's SIGSEGV handler exits without dumping core; SIGBUS does dump one
+          if test -f M2-binary.core
+          then lldb -b -c M2-binary.core -o "thread backtrace all" $BIN/M2-binary
+          else echo "no core file"
+          fi
           echo "::endgroup::"
       - name: Collect artifacts
         if: always()
