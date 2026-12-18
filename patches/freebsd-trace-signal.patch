@@ -1,0 +1,73 @@
+From c0600bd6ab68c1e04de1c4c48e40a3b39e7bceb4 Mon Sep 17 00:00:00 2001
+From: Doug Torrance <dtorrance9@gatech.edu>
+Date: Thu, 17 Dec 2026 20:53:57 -0500
+Subject: [PATCH] Use SIGINFO instead of SIGUSR1 for stack traces on FreeBSD
+
+bdwgc uses SIGUSR1 and SIGUSR2 to suspend and restart threads on
+FreeBSD, so replacing its SIGUSR1 handler with ours makes the first
+collection abort with "Signals delivery fails constantly".
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ M2/Macaulay2/bin/main.cpp                 | 4 ++--
+ M2/Macaulay2/system/supervisor.cpp        | 2 +-
+ M2/Macaulay2/system/supervisorinterface.h | 8 ++++++++
+ 3 files changed, 11 insertions(+), 3 deletions(-)
+
+diff --git a/M2/Macaulay2/bin/main.cpp b/M2/Macaulay2/bin/main.cpp
+index de65b481dc..a4e6be9a5d 100644
+--- a/M2/Macaulay2/bin/main.cpp
++++ b/M2/Macaulay2/bin/main.cpp
+@@ -178,7 +178,7 @@ void* interpFunc(ArgCell* vargs)
+   abort_jmp.is_set = TRUE;
+ 
+   signal(SIGSEGV, segv_handler);  /* dump the stack trace and exit */
+-  signal(SIGUSR1, trace_handler); /* log the stack trace to file */
++  signal(M2_TRACE_SIGNAL, trace_handler); /* log the stack trace to file */
+ 
+   /*
+     process() in interp.dd is where all the action happens, however, interp__prepare()
+@@ -217,7 +217,7 @@ void trace_handler(int sig) {
+   (void) sig;
+   if (tryGlobalTrace() == 0)
+     profiler_stacktrace(std::cerr, 1);
+-  oursignal(SIGUSR1,trace_handler);
++  oursignal(M2_TRACE_SIGNAL,trace_handler);
+ }
+ 
+ void alarm_handler(int sig) {
+diff --git a/M2/Macaulay2/system/supervisor.cpp b/M2/Macaulay2/system/supervisor.cpp
+index 04e2e7dd07..d680d12437 100644
+--- a/M2/Macaulay2/system/supervisor.cpp
++++ b/M2/Macaulay2/system/supervisor.cpp
+@@ -62,7 +62,7 @@ extern "C" {
+     if(interpThread==pthread_self()) {
+       return 0;
+     } else {
+-      pthread_kill(interpThread,SIGUSR1);
++      pthread_kill(interpThread,M2_TRACE_SIGNAL);
+       return -1;
+     }
+   }
+diff --git a/M2/Macaulay2/system/supervisorinterface.h b/M2/Macaulay2/system/supervisorinterface.h
+index 50d82c1e13..f66510b195 100644
+--- a/M2/Macaulay2/system/supervisorinterface.h
++++ b/M2/Macaulay2/system/supervisorinterface.h
+@@ -5,6 +5,14 @@
+ 
+ typedef void* (*ThreadTaskFunctionPtr)(void*);
+ 
++/* signal for logging a stack trace; bdwgc uses SIGUSR1 and SIGUSR2 to stop
++   the world on FreeBSD, so use SIGINFO (sent by Ctrl-T) there instead */
++#ifdef __FreeBSD__
++#define M2_TRACE_SIGNAL SIGINFO
++#else
++#define M2_TRACE_SIGNAL SIGUSR1
++#endif
++
+ #define GETSPECIFICTHREADLOCAL
+ #ifdef GETSPECIFICTHREADLOCAL
+ #define THREADLOCAL(x,typ) (*((typ*)TS_Get_Local(x##_id)))
+-- 
+2.56.1
+
