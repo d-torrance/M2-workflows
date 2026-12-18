@@ -21,13 +21,13 @@ jobs:
       - name: Install dependencies
         shell: freebsd {0}
         run: |
-          pkg install -y 4ti2 arb autoconf automake bison boehm-gc-threaded boost-libs cddlib coin-or-csdp eigen fflas-ffpack flex flint2 frobby gdbm git givaro glpk gmake googletest gtar jansson libffi libtool libxml2 lrslib mpfi mpfr mpsolve nauty ntl onetbb openblas palp pkgconf python3 readline singular texinfo topcom
+          pkg install -y 4ti2 arb autoconf automake bison boehm-gc-threaded boost-libs cddlib coin-or-csdp eigen fflas-ffpack flex flint2 frobby gdbm git givaro glpk gmake googletest gtar jansson libffi libnormaliz libtool libxml2 lrslib mpfi mpfr mpsolve nauty ntl onetbb openblas palp pkgconf python3 readline singular texinfo topcom
       - name: Clone repository
         shell: freebsd {0}
         run: |
           git clone https://github.com/Macaulay2/M2 -b development --depth 1 ~/M2
-          # prefer bdw-gc-threaded over (non-threaded) bdw-gc
-          git -C ~/M2 apply $GITHUB_WORKSPACE/patches/system-gc-threads.patch
+          P=$GITHUB_WORKSPACE/patches
+          git -C ~/M2 apply $P/system-gc-threads.patch $P/freebsd-gc-signals.patch $P/system-cddlib-gfan.patch
       - name: Build Macaulay2
         shell: freebsd {0}
         run: |

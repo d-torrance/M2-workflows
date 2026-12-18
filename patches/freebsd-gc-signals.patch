@@ -1,0 +1,43 @@
+From ad3bbb23439e7e0c37abaefb1fc48b61608fc372 Mon Sep 17 00:00:00 2001
+From: Doug Torrance <dtorrance9@gatech.edu>
+Date: Thu, 17 Dec 2026 20:06:05 -0500
+Subject: [PATCH 1/2] Use real-time signals to stop the world in gc on FreeBSD
+
+bdwgc uses SIGUSR1 and SIGUSR2 to suspend and restart threads on
+FreeBSD, but M2 installs its own SIGUSR1 handler for stack traces, so
+the first collection aborts with "Signals delivery fails constantly".
+Use the same real-time signals as bdwgc does on most other platforms.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ M2/Macaulay2/bin/main.cpp | 7 +++++++
+ 1 file changed, 7 insertions(+)
+
+diff --git a/M2/Macaulay2/bin/main.cpp b/M2/Macaulay2/bin/main.cpp
+index de65b481dc..c52c667874 100644
+--- a/M2/Macaulay2/bin/main.cpp
++++ b/M2/Macaulay2/bin/main.cpp
+@@ -16,6 +16,7 @@
+ #include <boost/stacktrace.hpp>
+ #include <atomic>
+ #include <chrono>
++#include <csignal>
+ #include <fstream>
+ #include <iostream>
+ #include <string>
+@@ -64,6 +65,12 @@ int main(/* const */ int argc, /* const */ char *argv[], /* const */ char *env[]
+   int envc = -1;
+   while (env[++envc] != NULL) { /* iterate over environ until you hit NULL */ }
+ 
++#ifdef __FreeBSD__
++  /* bdwgc uses SIGUSR1 and SIGUSR2 to stop the world on FreeBSD, but we
++     use SIGUSR1 for stack traces (see trace_handler) */
++  GC_set_suspend_signal(SIGRTMIN + 6);
++  GC_set_thr_restart_signal(SIGRTMIN + 5);
++#endif
+   GC_INIT();
+   size_t heap_size = GC_get_heap_size(),
+ 	 min_heap_size = 150'000'000 + getMaxAllowableThreads() * 8'000'000;
+-- 
+2.56.1
+

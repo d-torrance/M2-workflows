@@ -1,0 +1,29 @@
+From ed670d6e64ee9ec423dce0dc4678540f06b3839f Mon Sep 17 00:00:00 2001
+From: Doug Torrance <dtorrance9@gatech.edu>
+Date: Thu, 17 Dec 2026 20:06:05 -0500
+Subject: [PATCH 2/2] Don't force building cddlib when building gfan
+
+gfan is built with cddnoprefix=yes and links with $(LDFLAGS), so it
+can use the system cddlib.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ M2/configure.ac | 2 --
+ 1 file changed, 2 deletions(-)
+
+diff --git a/M2/configure.ac b/M2/configure.ac
+index 9c0113ecaf..5510da5e5f 100644
+--- a/M2/configure.ac
++++ b/M2/configure.ac
+@@ -1058,8 +1058,6 @@ then gfan_version=`gfan _version | head -2 | tail -1 | sed 's/gfan//'`
+            BUILD_gfan=yes])
+ else AC_MSG_RESULT([no, will build])
+      BUILD_gfan=yes
+-     dnl we'll also build cddlib until gfan can find its files in /usr/include instead of in /usr/include/cdd
+-     BUILD_cddlib=yes
+ fi
+ 
+ AC_MSG_CHECKING(whether the package lrs is installed)
+-- 
+2.56.1
+
