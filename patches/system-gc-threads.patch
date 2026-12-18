@@ -1,0 +1,58 @@
+From d4d8bf5b758390b6765cc231a2f896648f002035 Mon Sep 17 00:00:00 2001
+From: Doug Torrance <dtorrance9@gatech.edu>
+Date: Thu, 17 Dec 2026 19:30:20 -0500
+Subject: [PATCH] Prefer thread-enabled system bdw-gc and use pkg-config to
+ link it
+
+FreeBSD ships the thread-enabled gc as a separate bdw-gc-threaded
+pkg-config module (libgc-threaded), while bdw-gc is built without
+threads.  Since gc-include.h always defines GC_THREADS, check for
+bdw-gc-threaded first, verify that gc.h compiles with GC_THREADS, and
+link using pkg-config --libs instead of assuming -lgc.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ M2/configure.ac | 26 ++++++++++++++++++++------
+ 1 file changed, 20 insertions(+), 6 deletions(-)
+
+diff --git a/M2/configure.ac b/M2/configure.ac
+index 114910b349..9c0113ecaf 100644
+--- a/M2/configure.ac
++++ b/M2/configure.ac
+@@ -712,13 +712,27 @@ AC_ARG_WITH([system-gc],
+     [with_system_gc=$with_system_libs])
+ 
+ AS_IF([test "x$with_system_gc" = xyes],
+-    [AC_MSG_CHECKING(whether package bdw-gc is provided)
++    [AC_MSG_CHECKING(for bdw-gc pkg-config module)
++dnl FreeBSD provides the thread-enabled gc separately as bdw-gc-threaded
++     GC_PC=
++     for pc in bdw-gc-threaded bdw-gc
++     do if pkg-config --exists $pc
++        then GC_PC=$pc
++             break
++        fi
++     done
++     if test -n "$GC_PC"
++     then AC_MSG_RESULT($GC_PC)
++          CPPFLAGS="`pkg-config --cflags-only-I $GC_PC | sed -e 's=^-I/=-isystem /=g' -e 's= -I/= -isystem /=g'` $CPPFLAGS"
+ dnl Note: we don't include -lgccpp below, because linking with that library is what replaces ::new and friends with GC_MALLOC_UNCOLLECTABLE and friends:
+-     if [ pkg-config --exists bdw-gc ]
+-     then AC_MSG_RESULT(yes)
+-          CPPFLAGS="`pkg-config --cflags-only-I bdw-gc | sed -e 's=^-I/=-isystem /=g' -e 's= -I/= -isystem /=g'` $CPPFLAGS"
+-          dnl should probably use `pkg-config --libs bdw-gc` here instead
+-          FOUND_gc=yes
++          LIBS="`pkg-config --libs $GC_PC` $LIBS"
++          AC_MSG_CHECKING(whether bdw-gc supports threads)
++          AC_COMPILE_IFELSE([AC_LANG_PROGRAM([[#define GC_THREADS 1
++#include <gc/gc.h>]])],
++              [AC_MSG_RESULT(yes)
++               FOUND_gc=yes],
++              [AC_MSG_RESULT(no)
++               AC_MSG_ERROR([system bdw-gc was built without thread support])])
+      else AC_MSG_RESULT(no)
+           BUILD_gc=yes
+      fi],
+-- 
+2.56.1
+
