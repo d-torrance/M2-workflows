@@ -1,4 +1,4 @@
-From dfcf977bc9276e591d8085d55f83938651c32237 Mon Sep 17 00:00:00 2001
+From 92d83fd4ff41c50e32e1221d40a1e336219dfaf2 Mon Sep 17 00:00:00 2001
 From: Doug Torrance <dtorrance9@gatech.edu>
 Date: Thu, 17 Dec 2026 20:16:23 -0500
 Subject: [PATCH] Use real-time signals to stop the world in gc on FreeBSD
@@ -9,11 +9,34 @@ the first collection aborts with "Signals delivery fails constantly".
 Use the same signals as bdwgc does when built with
 --enable-sigrt-signals.
 
+gc ignores these settings once it's initialized, which happens on the
+first allocation in the _prepare() constructors, so call GC_INIT() from
+a constructor that runs before them.
+
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
+ M2/Macaulay2/bin/main.cpp  | 7 +++++++
  M2/include/M2/gc-include.h | 9 +++++++++
- 1 file changed, 9 insertions(+)
+ 2 files changed, 16 insertions(+)
 
+diff --git a/M2/Macaulay2/bin/main.cpp b/M2/Macaulay2/bin/main.cpp
+index de65b481dc..12b114428b 100644
+--- a/M2/Macaulay2/bin/main.cpp
++++ b/M2/Macaulay2/bin/main.cpp
+@@ -58,6 +58,13 @@ static void * GC_start_performance_measurement_0(void *) {
+   return NULL;
+ }
+ 
++#ifdef __FreeBSD__
++/* gc ignores GC_SIG_SUSPEND and GC_SIG_THR_RESTART (see gc-include.h) once
++   it's initialized, and the _prepare() constructors allocate before main(),
++   so initialize it before they run */
++__attribute__((constructor(101))) static void early_gc_init() { GC_INIT(); }
++#endif
++
+ int main(/* const */ int argc, /* const */ char *argv[], /* const */ char *env[])
+ {
+   /* find the number of environment variables defined */
 diff --git a/M2/include/M2/gc-include.h b/M2/include/M2/gc-include.h
 index e87878c0a4..d72ba8968f 100644
 --- a/M2/include/M2/gc-include.h
