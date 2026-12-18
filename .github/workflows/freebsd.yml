@@ -62,17 +62,15 @@ jobs:
           nm -D /lib/libc.so.7 | grep -w -E "malloc|free|calloc|realloc"
           echo "::endgroup::"
           echo "::group::plain run"
+          sysctl kern.corefile
+          rm -f M2-binary.core
           $BIN/M2 -q --stop /tmp/roots.m2; echo "exit status: $?"
           echo "::endgroup::"
-          echo "::group::with tcmalloc preloaded"
-          LD_PRELOAD=/usr/local/lib/libtcmalloc_minimal.so $BIN/M2 -q --stop /tmp/roots.m2; echo "exit status: $?"
+          echo "::group::backtrace from core"
+          lldb -b -c M2-binary.core -o "thread backtrace all" $BIN/M2-binary
           echo "::endgroup::"
-          echo "::group::backtrace"
-          # gc stops the world with SIGUSR1 and SIGUSR2 on FreeBSD
-          lldb -b -o "process launch --stop-at-entry" \
-            -o "process handle SIGUSR1 SIGUSR2 -s false -n false -p true" \
-            -o continue -o "thread backtrace all" \
-            -- $BIN/M2-binary -q --stop /tmp/roots.m2
+          echo "::group::with libc's malloc (LD_DYNAMIC_WEAK=1)"
+          LD_DYNAMIC_WEAK=1 $BIN/M2 -q --stop /tmp/roots.m2; echo "exit status: $?"
           echo "::endgroup::"
       - name: Collect artifacts
         if: always()
