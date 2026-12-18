@@ -85,6 +85,10 @@ jobs:
                  $BIN/M2-binary
           fi
           echo "::endgroup::"
+          echo "::group::single-threaded mpsolve (MPS_JOBS=1)"
+          sysctl hw.ncpu
+          MPS_JOBS=1 $BIN/M2 -q --stop /tmp/roots.m2; echo "exit status: $?"
+          echo "::endgroup::"
       - name: Collect artifacts
         if: always()
         shell: freebsd {0}
