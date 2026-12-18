@@ -39,6 +39,41 @@ jobs:
           ../../configure --with-system-gc CPPFLAGS=-I/usr/local/include LDFLAGS=-L/usr/local/lib
           # msolve's AVX-512 code needs flint 3, but FreeBSD's flint2 is 2.9
           ax_cv_have_avx512f_ext=no gmake -j$(sysctl -n hw.ncpu)
+      # TEMPORARY: diagnose tcmalloc (from mpsolve) crash in roots examples
+      - name: Diagnose roots crash
+        if: failure()
+        shell: freebsd {0}
+        run: |
+          cd ~/M2/M2/BUILD/build
+          BIN=$(echo $PWD/usr-dist/*/bin)
+          test -x $BIN/M2-binary || { echo "no M2 binary"; exit 0; }
+          cat > /tmp/roots.m2 <<'EOF'
+          R = RR_100[x]
+          p = x^13 + 5*x^9 + 7*x^4 + x + 1
+          print roots p
+          S = ZZ[x]
+          q = x^13 + 5*x^9 + 7*x^4 + x + 1
+          print roots(q^2, Precision => 150, Unique => true)
+          T = QQ[x]
+          print roots((x^2 - 1)/x)
+          exit 0
+          EOF
+          echo "::group::are libc's malloc and free weak?"
+          nm -D /lib/libc.so.7 | grep -w -E "malloc|free|calloc|realloc"
+          echo "::endgroup::"
+          echo "::group::plain run"
+          $BIN/M2 -q --stop /tmp/roots.m2; echo "exit status: $?"
+          echo "::endgroup::"
+          echo "::group::with tcmalloc preloaded"
+          LD_PRELOAD=/usr/local/lib/libtcmalloc_minimal.so $BIN/M2 -q --stop /tmp/roots.m2; echo "exit status: $?"
+          echo "::endgroup::"
+          echo "::group::backtrace"
+          # gc stops the world with SIGUSR1 and SIGUSR2 on FreeBSD
+          lldb -b -o "process launch --stop-at-entry" \
+            -o "process handle SIGUSR1 SIGUSR2 -s false -n false -p true" \
+            -o continue -o "thread backtrace all" \
+            -- $BIN/M2-binary -q --stop /tmp/roots.m2
+          echo "::endgroup::"
       - name: Collect artifacts
         if: always()
         shell: freebsd {0}
