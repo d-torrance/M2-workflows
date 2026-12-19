@@ -43,6 +43,14 @@ jobs:
           ../../configure --with-system-gc --enable-build-libraries=nauty CPPFLAGS=-I/usr/local/include LDFLAGS=-L/usr/local/lib
           # msolve's AVX-512 code needs flint 3, but FreeBSD's flint2 is 2.9
           ax_cv_have_avx512f_ext=no gmake -j$(sysctl -n hw.ncpu)
+      - name: Test Macaulay2
+        shell: freebsd {0}
+        run: |
+          cd ~/M2/M2/BUILD/build
+          BIN=$(echo $PWD/usr-dist/*/bin)
+          $BIN/M2 --check 1
+          $BIN/M2 --check 2
+          $BIN/M2 --check 3
       - name: Collect artifacts
         if: always()
         shell: freebsd {0}
