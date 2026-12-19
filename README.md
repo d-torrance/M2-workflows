@@ -19,7 +19,7 @@ We build and test Macaulay2 on OpenSUSE Tumbleweed.
 
 ## Red Hat Enterprise Linux
 
-We build and test Macaulay2 on several RHEL-compatible distributions (AlmaLinux and Rocky Linux 8, 9, and 10)
+We build and test Macaulay2 on a RHEL-compatible distribution (AlmaLinux 8, 9, and 10).
 
 [![RHEL build](https://github.com/d-torrance/M2-workflows/actions/workflows/rhel.yml/badge.svg)](https://github.com/d-torrance/M2-workflows/actions/workflows/rhel.yml)
 
