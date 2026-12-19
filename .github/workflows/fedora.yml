@@ -28,7 +28,7 @@ jobs:
       - name: Apply patches
         run: |
           P=M2-workflows/patches
-          git apply $P/rpm-version.patch
+          git apply $P/rpm-version.patch $P/fedora-r-core.patch
       - name: Build RPM
         run: |
           cd M2/BUILD/rpm
