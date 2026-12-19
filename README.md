@@ -8,7 +8,7 @@ We build and test Macaulay2 on Arch Linux.
 [![Arch Linux build](https://github.com/d-torrance/M2-workflows/actions/workflows/arch.yml/badge.svg)](https://github.com/d-torrance/M2-workflows/actions/workflows/arch.yml)
 
 ## Fedora
-We build and test Macaulay2 on Fedora (currently 39 through 44).
+We build and test Macaulay2 on Fedora (currently 42 through 46).
 
 [![Fedora build](https://github.com/d-torrance/M2-workflows/actions/workflows/fedora.yml/badge.svg)](https://github.com/d-torrance/M2-workflows/actions/workflows/fedora.yml)
 
