@@ -36,6 +36,9 @@ jobs:
           sed -i '' 's/^BUILDOPTIONS = /BUILDOPTIONS = CC="$(CC)" CXX="$(CXX)" /' libraries/gfan/Makefile.in
           # TEMPORARY: keep mpsolve's debug info for the roots crash backtrace
           sed -i '' 's/^INSTALLTARGET = install-strip$/INSTALLTARGET = install/' libraries/mpsolve/Makefile.in
+          # mpsolve's cluster analysis unlocks mutexes from other threads
+          cp $GITHUB_WORKSPACE/patches/mpsolve-mcluster-wait.patch libraries/mpsolve/patch-3.2.3
+          sed -i '' 's/^# PATCHFILE = /PATCHFILE = /' libraries/mpsolve/Makefile.in
           cd BUILD/build
           ../../autogen.sh
           ../../configure --with-system-gc CPPFLAGS=-I/usr/local/include LDFLAGS=-L/usr/local/lib

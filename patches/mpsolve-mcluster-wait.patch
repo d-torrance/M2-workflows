@@ -1,0 +1,78 @@
+Wait for the cluster workers with the thread pool in mps_mcluster
+
+mps_mcluster locked a mutex per block and had the worker unlock it, then
+waited by locking it again.  Unlocking a mutex locked by another thread
+is undefined; FreeBSD's default (error-checking) mutexes refuse it, so
+mps_mcluster never waited and read clusters that workers were still
+building, crashing in mpc_get_cdpe.  Wait with mps_thread_pool_wait, as
+mpsolve's other parallel loops do.
+
+--- mpsolve-3.2.3/src/libmps/common/cluster-analysis.c
++++ mpsolve-3.2.3/src/libmps/common/cluster-analysis.c
+@@ -457,7 +457,6 @@
+   int end_root;
+   rdpe_t * drad;
+   int nf;
+-  pthread_mutex_t * block_mutex;
+   mps_cluster ** original_clusters;
+ };
+ 
+@@ -514,8 +513,6 @@
+       pthread_mutex_unlock (&data->cluster->lock);
+     }
+ 
+-  pthread_mutex_unlock (data->block_mutex);
+-
+   free (data);
+ 
+   return NULL;
+@@ -601,10 +598,6 @@
+ 
+   int block_size = 128;
+   int block_number = (s->n - 1) / block_size + 1;
+-  pthread_mutex_t * block_mutexes = mps_newv (pthread_mutex_t, block_number);
+-
+-  for (j = 0; j < block_number; j++)
+-    pthread_mutex_init (&block_mutexes[j], NULL);
+ 
+   item = s->clusterization->first;
+   while (item)
+@@ -654,37 +647,18 @@
+ 	      data->analyzed_roots = already_analyzed_roots;
+ 	      data->drad = drad;
+ 	      data->nf = nf;
+-              data->block_mutex = &block_mutexes[j];
+               data->original_clusters = original_clusters;
+ 
+-	      pthread_mutex_lock (data->block_mutex);
+ 	      mps_thread_pool_assign (s, s->pool, _mps_mcluster_worker, data);
+ 	    }
+ 
+-          sched_yield();
+-
+-	  /* This is a cheap way of getting the next root in the cluster. 
+-	   * If it's already present (root->prev != NULL) just use it, otherwise
+-	   * lock the mutexes that the clusters hold while analyzing a single
+-	   * block. Getting lock implies that the cluster will be already
+-	   * extended, thus root->prev != NULL unless there were no other
+-	   * approximations inside the cluster in that block. In that case, try the
+-	   * next until they are all analyzed. */
+-	  for (j = 0; root->prev == NULL && j < block_number; j++)
+-	    {
+-	      pthread_mutex_lock (&block_mutexes[j]);
+-	      pthread_mutex_unlock (&block_mutexes[j]);
+-	    }
++	  mps_thread_pool_wait (s, s->pool);
+ 
+ 	  analyzed_roots++;
+ 
+ 	} while ((root = root->prev) != NULL);
+     }
+ 
+-  for (j = 0; j < block_number; j++)
+-    pthread_mutex_destroy (&block_mutexes[j]);
+-
+-  free (block_mutexes);
+   free (already_analyzed_roots);
+   free (original_clusters);
+   mps_clusterization_free (s, s->clusterization);
