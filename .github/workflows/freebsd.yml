@@ -34,8 +34,6 @@ jobs:
           cd ~/M2/M2
           # gfan's Makefile hardcodes gcc and g++
           sed -i '' 's/^BUILDOPTIONS = /BUILDOPTIONS = CC="$(CC)" CXX="$(CXX)" /' libraries/gfan/Makefile.in
-          # TEMPORARY: keep mpsolve's debug info for the roots crash backtrace
-          sed -i '' 's/^INSTALLTARGET = install-strip$/INSTALLTARGET = install/' libraries/mpsolve/Makefile.in
           # mpsolve's cluster analysis unlocks mutexes from other threads
           cp $GITHUB_WORKSPACE/patches/mpsolve-mcluster-wait.patch libraries/mpsolve/patch-3.2.3
           sed -i '' 's/^# PATCHFILE = /PATCHFILE = /' libraries/mpsolve/Makefile.in
@@ -45,57 +43,6 @@ jobs:
           ../../configure --with-system-gc --enable-build-libraries=nauty CPPFLAGS=-I/usr/local/include LDFLAGS=-L/usr/local/lib
           # msolve's AVX-512 code needs flint 3, but FreeBSD's flint2 is 2.9
           ax_cv_have_avx512f_ext=no gmake -j$(sysctl -n hw.ncpu)
-      # TEMPORARY: diagnose tcmalloc (from mpsolve) crash in roots examples
-      - name: Diagnose roots crash
-        if: failure()
-        shell: freebsd {0}
-        run: |
-          cd ~/M2/M2/BUILD/build
-          BIN=$(echo $PWD/usr-dist/*/bin)
-          test -x $BIN/M2-binary || { echo "no M2 binary"; exit 0; }
-          cat > /tmp/roots.m2 <<'EOF'
-          R = RR_100[x]
-          p = x^13 + 5*x^9 + 7*x^4 + x + 1
-          print roots p
-          S = ZZ[x]
-          q = x^13 + 5*x^9 + 7*x^4 + x + 1
-          print roots(q^2, Precision => 150, Unique => true)
-          T = QQ[x]
-          print roots((x^2 - 1)/x)
-          exit 0
-          EOF
-          echo "::group::linked mpsolve and tcmalloc"
-          ldd $BIN/M2-binary | grep -E "mps|tcmalloc" || echo "neither is a shared library dependency"
-          echo "::endgroup::"
-          echo "::group::plain run"
-          sysctl kern.corefile
-          rm -f M2-binary.core
-          $BIN/M2 -q --stop /tmp/roots.m2; echo "exit status: $?"
-          echo "::endgroup::"
-          echo "::group::backtrace from core"
-          # M2's SIGSEGV handler exits without dumping core; SIGBUS does dump one
-          if test -f M2-binary.core
-          then lldb -b -c M2-binary.core -o "thread backtrace all" $BIN/M2-binary
-          else echo "no core file"
-          fi
-          echo "::endgroup::"
-          echo "::group::mps_mcluster's variables"
-          # the SIGBUS is in mpc_get_cdpe (c, s->root[k]->mvalue) after cluster analysis
-          if test -f M2-binary.core
-          then lldb -b -c M2-binary.core \
-                 -o "frame select 1" \
-                 -o "frame variable" \
-                 -o "p k" \
-                 -o "p s->n" \
-                 -o "p s->root[k]" \
-                 -o "p *new_cluster" \
-                 $BIN/M2-binary
-          fi
-          echo "::endgroup::"
-          echo "::group::single-threaded mpsolve (MPS_JOBS=1)"
-          sysctl hw.ncpu
-          MPS_JOBS=1 $BIN/M2 -q --stop /tmp/roots.m2; echo "exit status: $?"
-          echo "::endgroup::"
       - name: Collect artifacts
         if: always()
         shell: freebsd {0}
