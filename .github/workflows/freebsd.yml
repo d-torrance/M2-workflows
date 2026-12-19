@@ -34,6 +34,8 @@ jobs:
           cd ~/M2/M2
           # gfan's Makefile hardcodes gcc and g++
           sed -i '' 's/^BUILDOPTIONS = /BUILDOPTIONS = CC="$(CC)" CXX="$(CXX)" /' libraries/gfan/Makefile.in
+          # TEMPORARY: keep mpsolve's debug info for the roots crash backtrace
+          sed -i '' 's/^INSTALLTARGET = install-strip$/INSTALLTARGET = install/' libraries/mpsolve/Makefile.in
           cd BUILD/build
           ../../autogen.sh
           ../../configure --with-system-gc CPPFLAGS=-I/usr/local/include LDFLAGS=-L/usr/local/lib
@@ -73,15 +75,16 @@ jobs:
           else echo "no core file"
           fi
           echo "::endgroup::"
-          echo "::group::faulting instruction, registers, and mps_mcluster's variables"
-          # a SIGBUS early in a function on amd64 suggests a misaligned SSE access
+          echo "::group::mps_mcluster's variables"
+          # the SIGBUS is in mpc_get_cdpe (c, s->root[k]->mvalue) after cluster analysis
           if test -f M2-binary.core
           then lldb -b -c M2-binary.core \
-                 -o "disassemble --frame" \
-                 -o "register read" \
-                 -o "p/x \$rsp & 0xf" \
                  -o "frame select 1" \
                  -o "frame variable" \
+                 -o "p k" \
+                 -o "p s->n" \
+                 -o "p s->root[k]" \
+                 -o "p *new_cluster" \
                  $BIN/M2-binary
           fi
           echo "::endgroup::"
