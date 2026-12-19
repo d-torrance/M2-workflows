@@ -1,0 +1,29 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Doug Torrance <dtorrance9@gatech.edu>
+Date: Wed, 25 Nov 2026 07:57:27 -0500
+Subject: [PATCH] Bump rpm version to 1.26.11
+
+D'oh -- can't believe I forgot this!  I added a changelog entry and
+everything...
+
+Forwarded: https://github.com/Macaulay2/M2/pull/4831
+---
+ M2/BUILD/rpm/Macaulay2.spec | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/M2/BUILD/rpm/Macaulay2.spec b/M2/BUILD/rpm/Macaulay2.spec
+index 3d7392d..7b50dba 100644
+--- a/M2/BUILD/rpm/Macaulay2.spec
++++ b/M2/BUILD/rpm/Macaulay2.spec
+@@ -2,7 +2,7 @@
+ # https://src.fedoraproject.org/rpms/Macaulay2/blob/rawhide/f/Macaulay2.spec
+ 
+ Name:    Macaulay2
+-Version: 1.26.06
++Version: 1.26.11
+ 
+ # release convention: 0.x.m2 (so official fedora package will take precedence)
+ # increment x as needed, reset to 1 with each new m2 release
+-- 
+2.43.0
+

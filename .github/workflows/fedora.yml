@@ -22,6 +22,13 @@ jobs:
         with:
           repository: Macaulay2/M2
           ref: development
+      - uses: actions/checkout@v7
+        with:
+          path: M2-workflows
+      - name: Apply patches
+        run: |
+          P=M2-workflows/patches
+          git apply $P/rpm-version.patch
       - name: Build RPM
         run: |
           cd M2/BUILD/rpm
