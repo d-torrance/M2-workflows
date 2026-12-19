@@ -6,10 +6,13 @@ on:
 
 jobs:
   rhel:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os:
+          - ubuntu-latest
+          - ubuntu-24.04-arm
         distribution:
           # - rockylinux (problem is that the image is rockylinux/rockylinux)
           - almalinux
@@ -45,7 +48,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: ${{ matrix.distribution}}-${{ matrix.release }}-artifacts
+          name: ${{ matrix.os }}-${{ matrix.distribution }}-${{ matrix.release }}-artifacts
           path: |
             M2/BUILD/rpm/rpmbuild-*/BUILD/**/Macaulay2-*/M2/config.log
             M2/BUILD/rpm/rpmbuild-*/BUILD/**/Macaulay2-*/M2/libraries/*/build/*/config.log

@@ -6,10 +6,13 @@ on:
 
 jobs:
   fedora:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
+        os:
+          - ubuntu-latest
+          - ubuntu-24.04-arm
         # last two EOL releases -> rawhide
         release:
           - 42
@@ -17,6 +20,12 @@ jobs:
           - 44
           - 45
           - 46
+        # qepcad-B hangs on aarch64; only 44 and later got the fix
+        exclude:
+          - os: ubuntu-24.04-arm
+            release: 42
+          - os: ubuntu-24.04-arm
+            release: 43
     steps:
       - uses: actions/checkout@v7
         with:
@@ -45,7 +54,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: fedora-${{ matrix.release }}-artifacts
+          name: ${{ matrix.os }}-fedora-${{ matrix.release }}-artifacts
           path: |
             M2/BUILD/rpm/rpmbuild-*/BUILD/**/Macaulay2-*/M2/config.log
             M2/BUILD/rpm/rpmbuild-*/BUILD/**/Macaulay2-*/M2/libraries/*/build/*/config.log
