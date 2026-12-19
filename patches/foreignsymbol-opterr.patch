@@ -1,0 +1,32 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Doug Torrance <dtorrance9@gatech.edu>
+Date: Sat, 19 Dec 2026 11:59:07 -0500
+Subject: [PATCH] ForeignFunctions: look up opterr, not errno, in the
+ foreignSymbol example
+
+errno is a macro, and FreeBSD 15 keeps the errno symbol only as a compat
+version for old binaries, which dlsym doesn't return, so the example
+fails with 'Undefined symbol "errno"'.  POSIX requires opterr to be a
+real variable, and it is 1 unless a program calls getopt.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ M2/Macaulay2/packages/ForeignFunctions.m2 | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
+diff --git a/M2/Macaulay2/packages/ForeignFunctions.m2 b/M2/Macaulay2/packages/ForeignFunctions.m2
+index 086f7516ac..f43ad90c62 100644
+--- a/M2/Macaulay2/packages/ForeignFunctions.m2
++++ b/M2/Macaulay2/packages/ForeignFunctions.m2
+@@ -1975,7 +1975,7 @@ doc ///
+       If the shared library is already linked against Macaulay2, then it may
+       be omitted.
+     Example
+-      foreignSymbol("errno", int)
++      foreignSymbol("opterr", int)
+ ///
+ 
+ doc ///
+-- 
+2.43.0
+
