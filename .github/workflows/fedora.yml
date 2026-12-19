@@ -27,6 +27,14 @@ jobs:
         run: |
           cd M2/BUILD/rpm
           make rpm DISTRIBUTION=fedora RELEASE=${{ matrix.release }}
+      - name: Test RPM
+        run: |
+          docker run -v $PWD/M2/BUILD/rpm:/rpm fedora:${{ matrix.release }} bash -c '
+            set -e
+            dnf install -y /rpm/rpmbuild-*/RPMS/*/Macaulay2-[0-9]*.rpm
+            M2 --check 1
+            M2 --check 2
+            M2 --check 3'
       - name: Upload artifacts
         if: always()
         uses: actions/upload-artifact@v7
