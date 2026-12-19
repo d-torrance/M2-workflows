@@ -7,6 +7,8 @@ mps_mcluster never waited and read clusters that workers were still
 building, crashing in mpc_get_cdpe.  Wait with mps_thread_pool_wait, as
 mpsolve's other parallel loops do.
 
+Forwarded: https://github.com/robol/MPSolve/pull/62
+
 --- mpsolve-3.2.3/src/libmps/common/cluster-analysis.c
 +++ mpsolve-3.2.3/src/libmps/common/cluster-analysis.c
 @@ -457,7 +457,6 @@
