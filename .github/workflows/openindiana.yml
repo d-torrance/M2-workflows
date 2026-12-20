@@ -22,7 +22,7 @@ jobs:
         shell: openindiana {0}
         run: |
           # pkg exits with 4 when there is nothing to do
-          pkg install archiver/gnu-tar developer/boost developer/build/autoconf developer/build/automake-118 developer/build/gnu-make developer/build/libtool developer/build/pkgconf developer/gcc-14 developer/googletest developer/lexer/flex developer/parser/bison developer/versioning/git library/database/gdbm library/eigen3 library/gc library/gmp library/jansson library/libffi library/libxml2 library/math/openblas library/mpc library/mpfr library/readline-8 text/texinfo || [ $? -eq 4 ]
+          pkg install archiver/gnu-tar developer/boost developer/build/autoconf developer/build/automake-118 developer/build/gnu-make developer/build/libtool developer/build/pkgconf developer/gcc-14 developer/googletest developer/lexer/flex developer/parser/bison developer/versioning/git library/database/gdbm library/eigen3 library/gc library/gmp library/jansson library/libffi library/libxml2 library/math/openblas library/mpfr library/readline-8 text/texinfo || [ $? -eq 4 ]
       - name: Clone repository
         shell: openindiana {0}
         run: |
