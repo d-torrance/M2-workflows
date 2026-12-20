@@ -34,7 +34,8 @@ jobs:
           export PATH=/usr/gnu/bin:$PATH
           cd ~/M2/M2/BUILD/build
           ../../autogen.sh
-          ../../configure --with-system-gc
+          # OpenIndiana's libopenblas isn't linked against libgfortran
+          ../../configure --with-system-gc --with-blas="-lopenblas -lgfortran -lquadmath"
           gmake -j$(psrinfo | wc -l)
       - name: Test Macaulay2
         shell: openindiana {0}
