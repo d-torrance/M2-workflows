@@ -12,6 +12,7 @@ jobs:
       matrix:
         os: [macos-15-intel, macos-26]
     steps:
+      - uses: actions/checkout@v7
       # setup-macports needs yq, which may come from Homebrew
       - uses: melusina-org/setup-macports@v1
       - name: Uninstall Homebrew
@@ -19,15 +20,19 @@ jobs:
           NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/uninstall.sh)"
       - name: Install dependencies
         run: |
-          sudo port -N install autoconf automake bison boehmgc boost cddlib cmake eigen3 flex flint fplll gdbm gfan glpk gmake gmp gtest jansson libffi libomp libtool libxml2 lrslib mpfi mpfr nauty normaliz ntl onetbb pkgconfig readline singular texinfo
+          sudo port -N install 4ti2 autoconf automake bison boehmgc boost cddlib cmake eigen3 flex flint fplll gdbm glpk gmake gmp gtest jansson libffi libomp libtool libxml2 lrslib mpfi mpfr nauty normaliz ntl onetbb palp pkgconfig readline texinfo TOPCOM
+          # configure looks for lrs on PATH
+          echo /opt/local/libexec/lrslib/bin >> $GITHUB_PATH
       - name: Clone repository
-        run: git clone https://github.com/Macaulay2/M2 -b development --depth 1 ~/M2
+        run: |
+          git clone https://github.com/Macaulay2/M2 -b development --depth 1 ~/M2
+          git -C ~/M2 apply $GITHUB_WORKSPACE/patches/system-cddlib-gfan.patch
       - name: Build Macaulay2
         run: |
           cd ~/M2/M2/BUILD/build
           ../../autogen.sh
           # MacPorts keeps libomp, onetbb, and cddlib in subdirectories
-          ../../configure --with-system-gc --with-boost=$(echo /opt/local/libexec/boost/*) CPPFLAGS="-I/opt/local/include -I/opt/local/include/libomp -I/opt/local/libexec/tbb/include -I/opt/local/include/cddlib" LDFLAGS="-L/opt/local/lib -L/opt/local/lib/libomp -L/opt/local/libexec/tbb/lib"
+          ../../configure --with-system-gc --with-fplll --with-boost=$(echo /opt/local/libexec/boost/*) CPPFLAGS="-I/opt/local/include -I/opt/local/include/libomp -I/opt/local/libexec/tbb/include -I/opt/local/include/cddlib" LDFLAGS="-L/opt/local/lib -L/opt/local/lib/libomp -L/opt/local/libexec/tbb/lib"
           gmake -j$(sysctl -n hw.ncpu)
       - name: Test Macaulay2
         run: |
