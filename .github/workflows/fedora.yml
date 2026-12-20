@@ -46,7 +46,9 @@ jobs:
         run: |
           docker run -v $PWD/M2/BUILD/rpm:/rpm fedora:${{ matrix.release }} bash -c '
             set -e
-            dnf install -y /rpm/rpmbuild-*/RPMS/*/Macaulay2-[0-9]*.rpm
+            # the image skips docs, which Macaulay2Doc reads, and a
+            # ForeignFunctions test opens the unversioned libmpfi.so
+            dnf install -y --setopt=tsflags= /rpm/rpmbuild-*/RPMS/*/Macaulay2-[0-9]*.rpm mpfi-devel
             M2 --check 1
             M2 --check 2
             M2 --check 3'
