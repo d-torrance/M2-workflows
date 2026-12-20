@@ -20,7 +20,7 @@ jobs:
           NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/uninstall.sh)"
       - name: Install dependencies
         run: |
-          sudo port -N install 4ti2 autoconf automake bison boehmgc boost cddlib cmake eigen3 flex flint fplll gdbm glpk gmake gmp gtest jansson libffi libomp libtool libxml2 lrslib mpfi mpfr nauty normaliz ntl onetbb palp pkgconfig readline texinfo TOPCOM
+          sudo port -N install 4ti2 autoconf automake bison boehmgc boost188 cddlib cmake eigen3 flex flint fplll gdbm glpk gmake gmp gnutar gtest jansson libffi libomp libtool libxml2 lrslib mpfi mpfr nauty normaliz ntl onetbb palp pkgconfig readline texinfo TOPCOM
           # configure looks for lrs on PATH
           echo /opt/local/libexec/lrslib/bin >> $GITHUB_PATH
       - name: Clone repository
@@ -32,7 +32,7 @@ jobs:
           cd ~/M2/M2/BUILD/build
           ../../autogen.sh
           # MacPorts keeps libomp, onetbb, and cddlib in subdirectories
-          ../../configure --with-system-gc --with-fplll --with-boost=$(echo /opt/local/libexec/boost/*) CPPFLAGS="-I/opt/local/include -I/opt/local/include/libomp -I/opt/local/libexec/tbb/include -I/opt/local/include/cddlib" LDFLAGS="-L/opt/local/lib -L/opt/local/lib/libomp -L/opt/local/libexec/tbb/lib"
+          ../../configure --with-system-gc --with-fplll --with-boost=/opt/local/libexec/boost/1.88 CPPFLAGS="-I/opt/local/include -I/opt/local/include/libomp -I/opt/local/libexec/tbb/include -I/opt/local/include/cddlib" LDFLAGS="-L/opt/local/lib -L/opt/local/lib/libomp -L/opt/local/libexec/tbb/lib"
           gmake -j$(sysctl -n hw.ncpu)
       - name: Test Macaulay2
         run: |
