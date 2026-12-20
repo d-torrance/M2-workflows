@@ -41,6 +41,19 @@ jobs:
           docker run -v $PWD/M2/BUILD/rpm:/rpm ${{ matrix.distribution }}:${{ matrix.release }} bash -c '
             set -e
             dnf install -y /rpm/rpmbuild-*/RPMS/*/Macaulay2-[0-9]*.rpm
+            # a ForeignFunctions test opens the unversioned libmpfi.so, but M2
+            # links mpfi (and mpfr on EL8) statically, so build shared ones
+            # from the tarballs it downloaded
+            dnf install -y gcc make autoconf automake libtool diffutils file gmp-devel mpfr-devel
+            for lib in mpfr mpfi; do
+              tarball=$(find /rpm -name "$lib-[0-9]*.tar.gz")
+              test -n "$tarball" || continue
+              tar xf $tarball -C /tmp
+              cd /tmp/$lib-*/
+              test -x configure || autoreconf -i
+              ./configure --prefix=/usr --libdir=/usr/lib64 --disable-static
+              make -j$(nproc) install
+            done
             M2 --check 1
             M2 --check 2
             M2 --check 3'
