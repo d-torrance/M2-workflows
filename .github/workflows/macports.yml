@@ -20,8 +20,10 @@ jobs:
           NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/uninstall.sh)"
       - name: Install dependencies
         run: |
-          sudo port -N install 4ti2 autoconf automake bison boehmgc boost188 cddlib cmake eigen3 flex flint fplll gdbm glpk gmake gmp gnutar gtest jansson libffi libomp libtool libxml2 lrslib mpfi mpfr nauty normaliz ntl palp pkgconfig python314 readline texinfo TOPCOM
-          # no onetbb: its libtbb segfaults at exit, so M2 builds its own TBB
+          sudo port -N install 4ti2 autoconf automake bison boehmgc boost188 cddlib cmake eigen3 flex flint fplll gdbm glpk gmake gmp gnutar gtest jansson libffi libomp libtool libxml2 lrslib mpfi mpfr nauty normaliz ntl palp pkgconfig python314 readline texinfo
+          # MacPorts' onetbb segfaults at exit, so leave it out, along with TOPCOM,
+          # which needs it, and let M2 build its own TBB and topcom
+          if port -q installed onetbb | grep -q onetbb; then echo "onetbb was installed"; exit 1; fi
           # configure looks for lrs on PATH
           echo /opt/local/libexec/lrslib/bin >> $GITHUB_PATH
       - name: Clone repository
