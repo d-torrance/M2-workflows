@@ -27,6 +27,7 @@ jobs:
         shell: openindiana {0}
         run: |
           git clone https://github.com/Macaulay2/M2 -b development --depth 1 ~/M2
+          git -C ~/M2 apply $GITHUB_WORKSPACE/patches/etc-release-issue.patch
       - name: Build Macaulay2
         shell: openindiana {0}
         run: |

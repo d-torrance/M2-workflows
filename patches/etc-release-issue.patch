@@ -1,0 +1,62 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Doug Torrance <dtorrance9@gatech.edu>
+Date: Sun, 20 Dec 2026 01:07:35 -0500
+Subject: [PATCH] Detect the issue from /etc/release on OpenIndiana
+
+OpenIndiana has none of the files configure looked for, so configure
+failed with "issue not found".  Its /etc/release begins with a line
+like "OpenIndiana Hipster 2026.10 (powered by illumos)", which the
+parsing already used for /etc/system-release and /etc/issue handles,
+so share that parsing among the three files and map the flavor to
+OpenIndiana.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ M2/configure.ac | 16 +++++++++++-----
+ 1 file changed, 11 insertions(+), 5 deletions(-)
+
+diff --git a/M2/configure.ac b/M2/configure.ac
+index 114910b349..85e4be8085 100644
+--- a/M2/configure.ac
++++ b/M2/configure.ac
+@@ -88,7 +88,8 @@ case $OS in
+ esac
+ 
+ if test ! "$ISSUE"
+-then if test -f /usr/bin/sw_vers
++then ISSUE_FILE=
++     if test -f /usr/bin/sw_vers
+      then ISSUE_FLAVOR=`/usr/bin/sw_vers -productName`
+           ISSUE_RELEASE=`/usr/bin/sw_vers -productVersion`
+      elif test -f /usr/bin/lsb_release
+@@ -107,11 +108,15 @@ then if test -f /usr/bin/sw_vers
+      then ISSUE_FLAVOR=FreeBSD
+           ISSUE_RELEASE=`freebsd-version`
+      elif test -f /etc/system-release
+-     then ISSUE_FLAVOR=[`</etc/system-release head -1 | sed 's/^\([A-Za-z ]*\).*/\1/' | sed 's/ //g' `]
+-          ISSUE_RELEASE=[`</etc/system-release head -1 | sed 's/[^0-9]*\([0-9.]*\).*/\1/'`]
++     then ISSUE_FILE=/etc/system-release
++     elif test -f /etc/release
++     then ISSUE_FILE=/etc/release
+      elif test -f /etc/issue
+-     then ISSUE_FLAVOR=[`</etc/issue head -1 | sed 's/^\([A-Za-z ]*\).*/\1/' | sed 's/ //g' `]
+-          ISSUE_RELEASE=[`</etc/issue head -1 | sed 's/[^0-9]*\([0-9.]*\).*/\1/'`]
++     then ISSUE_FILE=/etc/issue
++     fi
++     if test "$ISSUE_FILE"
++     then ISSUE_FLAVOR=[`<$ISSUE_FILE head -1 | sed 's/^\([A-Za-z ]*\).*/\1/' | sed 's/ //g' `]
++          ISSUE_RELEASE=[`<$ISSUE_FILE head -1 | sed 's/[^0-9]*\([0-9.]*\).*/\1/'`]
+      fi
+      # translate to something standard (for us), and verify :
+      case $ISSUE_FLAVOR in
+@@ -129,6 +134,7 @@ then if test -f /usr/bin/sw_vers
+ 	 "arch") ISSUE_FLAVOR=ArchLinux ; ISSUE_RELEASE=none ;;
+ 	 "rocky") ISSUE_FLAVOR=RockyLinux ;;
+ 	 "almalinux") ISSUE_FLAVOR=AlmaLinux ;;
++	 "OpenIndiana"*) ISSUE_FLAVOR=OpenIndiana ;;
+ 	 "") AC_MSG_ERROR([issue not found]) ;;
+ 	 *)  AC_MSG_NOTICE([unrecognized issue: $ISSUE_FLAVOR]) ;;
+      esac
+-- 
+2.43.0
+
