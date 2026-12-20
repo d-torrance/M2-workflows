@@ -30,6 +30,8 @@ jobs:
         run: |
           git clone https://github.com/Macaulay2/M2 -b development --depth 1 ~/M2
           git -C ~/M2 apply $GITHUB_WORKSPACE/patches/system-cddlib-gfan.patch
+          # temporary until Macaulay2/M2#4848 is merged
+          git -C ~/M2 apply $GITHUB_WORKSPACE/patches/ffi-library-paths.patch
       - name: Build Macaulay2
         run: |
           cd ~/M2/M2/BUILD/build
