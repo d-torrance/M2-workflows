@@ -19,7 +19,7 @@ jobs:
           NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/uninstall.sh)"
       - name: Install dependencies
         run: |
-          sudo port -N install autoconf automake bison boehmgc boost cddlib cmake eigen3 fflas-ffpack flex flint fplll gdbm gfan givaro glpk gmake gmp gtest jansson libffi libomp libtool libxml2 lrslib mpfi mpfr nauty normaliz ntl onetbb pkgconfig readline singular texinfo
+          sudo port -N install autoconf automake bison boehmgc boost cddlib cmake eigen3 flex flint fplll gdbm gfan glpk gmake gmp gtest jansson libffi libomp libtool libxml2 lrslib mpfi mpfr nauty normaliz ntl onetbb pkgconfig readline singular texinfo
       - name: Clone repository
         run: git clone https://github.com/Macaulay2/M2 -b development --depth 1 ~/M2
       - name: Build Macaulay2
