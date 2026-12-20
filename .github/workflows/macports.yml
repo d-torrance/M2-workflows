@@ -1,0 +1,56 @@
+name: MacPorts build
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 5"
+
+jobs:
+  macports:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15-intel, macos-26]
+    steps:
+      - name: Uninstall Homebrew
+        run: |
+          NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/uninstall.sh)"
+      - name: Install MacPorts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download --repo macports/macports-base --pattern "MacPorts-*-$(sw_vers -productVersion | cut -d. -f1)-*.pkg"
+          sudo installer -pkg MacPorts-*.pkg -target /
+          echo /opt/local/sbin >> $GITHUB_PATH
+          echo /opt/local/bin >> $GITHUB_PATH
+      - name: Install dependencies
+        run: |
+          sudo port -N install autoconf automake bison boehmgc boost cddlib cmake eigen3 fflas-ffpack flex flint fplll gdbm gfan givaro glpk gmake gmp gtest jansson libffi libomp libtool libxml2 lrslib mpfi mpfr nauty normaliz ntl onetbb pkgconfig readline singular texinfo
+      - name: Clone repository
+        run: git clone https://github.com/Macaulay2/M2 -b development --depth 1 ~/M2
+      - name: Build Macaulay2
+        run: |
+          cd ~/M2/M2/BUILD/build
+          ../../autogen.sh
+          # MacPorts keeps libomp, onetbb, and cddlib in subdirectories
+          ../../configure --with-system-gc --with-boost=$(echo /opt/local/libexec/boost/*) CPPFLAGS="-I/opt/local/include -I/opt/local/include/libomp -I/opt/local/libexec/tbb/include -I/opt/local/include/cddlib" LDFLAGS="-L/opt/local/lib -L/opt/local/lib/libomp -L/opt/local/libexec/tbb/lib"
+          gmake -j$(sysctl -n hw.ncpu)
+      - name: Test Macaulay2
+        run: |
+          cd ~/M2/M2/BUILD/build
+          BIN=$(echo $PWD/usr-dist/*/bin)
+          $BIN/M2 --check 1
+          $BIN/M2 --check 2
+          $BIN/M2 --check 3
+      - name: Collect artifacts
+        if: always()
+        run: |
+          mkdir -p $GITHUB_WORKSPACE/artifacts
+          cd ~/M2/M2/BUILD/build
+          tar cf - config.log libraries/*/build/*/config.log usr-dist/common/share/doc/Macaulay2/*/example-output/*.errors $TMPDIR/M2-*/*.tmp $TMPDIR/M2-*/*.m2 | tar xf - -C $GITHUB_WORKSPACE/artifacts || true
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: macports-${{ matrix.os }}-artifacts
+          path: artifacts

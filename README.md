@@ -37,3 +37,8 @@ We build and test Macaulay2 (specifically the `Python` package) against the each
 We test that the Macaulay2 homebrew bottles can be successfully installed.
 
 [![Test homebrew bottles](https://github.com/d-torrance/M2-workflows/actions/workflows/brew.yml/badge.svg)](https://github.com/d-torrance/M2-workflows/actions/workflows/brew.yml)
+
+## MacPorts
+We build and test Macaulay2 on macOS (Intel and Apple silicon) using dependencies from MacPorts.
+
+[![MacPorts build](https://github.com/d-torrance/M2-workflows/actions/workflows/macports.yml/badge.svg)](https://github.com/d-torrance/M2-workflows/actions/workflows/macports.yml)
