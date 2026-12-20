@@ -28,6 +28,11 @@ We build and test Macaulay2 on FreeBSD (currently 14 and 15).
 
 [![FreeBSD build](https://github.com/d-torrance/M2-workflows/actions/workflows/freebsd.yml/badge.svg)](https://github.com/d-torrance/M2-workflows/actions/workflows/freebsd.yml)
 
+## OpenIndiana
+We build and test Macaulay2 on OpenIndiana (currently 202604 and 202610).
+
+[![OpenIndiana build](https://github.com/d-torrance/M2-workflows/actions/workflows/openindiana.yml/badge.svg)](https://github.com/d-torrance/M2-workflows/actions/workflows/openindiana.yml)
+
 ## Python
 We build and test Macaulay2 (specifically the `Python` package) against the each version of Python from 3.10 to the most recent development version (currently 3.16).
 
