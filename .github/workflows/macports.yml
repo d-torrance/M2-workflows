@@ -20,7 +20,8 @@ jobs:
           NONINTERACTIVE=1 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/uninstall.sh)"
       - name: Install dependencies
         run: |
-          sudo port -N install 4ti2 autoconf automake bison boehmgc boost188 cddlib cmake eigen3 flex flint fplll gdbm glpk gmake gmp gnutar gtest jansson libffi libomp libtool libxml2 lrslib mpfi mpfr nauty normaliz ntl onetbb palp pkgconfig python314 readline texinfo TOPCOM
+          sudo port -N install 4ti2 autoconf automake bison boehmgc boost188 cddlib cmake eigen3 flex flint fplll gdbm glpk gmake gmp gnutar gtest jansson libffi libomp libtool libxml2 lrslib mpfi mpfr nauty normaliz ntl palp pkgconfig python314 readline texinfo TOPCOM
+          # no onetbb: its libtbb segfaults at exit, so M2 builds its own TBB
           # configure looks for lrs on PATH
           echo /opt/local/libexec/lrslib/bin >> $GITHUB_PATH
       - name: Clone repository
@@ -31,47 +32,10 @@ jobs:
         run: |
           cd ~/M2/M2/BUILD/build
           ../../autogen.sh
-          # MacPorts keeps libomp, onetbb, and cddlib in subdirectories, and
+          # MacPorts keeps libomp and cddlib in subdirectories, and
           # the runner image's python.org python3 comes first on PATH
-          ../../configure --with-system-gc --with-fplll --with-boost=/opt/local/libexec/boost/1.88 PYTHON_BIN=/opt/local/bin/python3.14 CPPFLAGS="-I/opt/local/include -I/opt/local/include/libomp -I/opt/local/libexec/tbb/include -I/opt/local/include/cddlib" LDFLAGS="-L/opt/local/lib -L/opt/local/lib/libomp -L/opt/local/libexec/tbb/lib"
+          ../../configure --with-system-gc --with-fplll --with-boost=/opt/local/libexec/boost/1.88 PYTHON_BIN=/opt/local/bin/python3.14 CPPFLAGS="-I/opt/local/include -I/opt/local/include/libomp -I/opt/local/include/cddlib" LDFLAGS="-L/opt/local/lib -L/opt/local/lib/libomp"
           gmake -j$(sysctl -n hw.ncpu)
-      # Temporary: configure's tbb version test segfaults before main
-      - name: Diagnose TBB crash
-        if: failure()
-        run: |
-          set +e
-          cd $RUNNER_TEMP
-          cat > empty.cpp <<'EOF'
-          int main() { return 0; }
-          EOF
-          cat > tbb.cpp <<'EOF'
-          #include <stdio.h>
-          #define TBB_SUPPRESS_DEPRECATED_MESSAGES 1
-          #include <tbb/tbb.h>
-          int main() { printf("%d.%d\n", TBB_VERSION_MAJOR, TBB_VERSION_MINOR); return 0; }
-          EOF
-          try() {
-            echo "=== $*"
-            g++ -std=gnu++17 -g -O2 -isystem /opt/local/include -DNDEBUG -L/opt/local/lib "$@" -o prog && ./prog
-            echo "exit $?"
-          }
-          try empty.cpp
-          try empty.cpp -ltbb
-          try empty.cpp -lgc
-          try empty.cpp -ltbb -lgc
-          try tbb.cpp
-          try tbb.cpp -ltbb
-          LIBS=(-ltbb -lreadline -lcurses -lntl -lflint -lcdd -lglpk -lmpfi -lmpfr -lgmpxx -lgmp -lgc -lgdbm -lnormaliz)
-          try tbb.cpp "${LIBS[@]}"
-          for lib in "${LIBS[@]}"; do
-            rest=()
-            for l in "${LIBS[@]}"; do [ "$l" = "$lib" ] || rest+=("$l"); done
-            echo "(without $lib)"
-            try tbb.cpp "${rest[@]}"
-          done
-          try tbb.cpp "${LIBS[@]}"
-          otool -L prog
-          lldb --batch -o run -o bt -o "image list" -- ./prog
       - name: Test Macaulay2
         run: |
           cd ~/M2/M2/BUILD/build
