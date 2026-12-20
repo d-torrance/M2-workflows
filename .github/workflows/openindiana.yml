@@ -36,6 +36,9 @@ jobs:
           # flint's profiler.c assumes any Unix besides Linux and macOS is a BSD
           cp $GITHUB_WORKSPACE/patches/flint-profiler-unix.patch libraries/flint/patch-3.6.0
           sed -i 's/^# PATCHFILE = /PATCHFILE = /' libraries/flint/Makefile.in
+          # gcc 14 makes true and false keywords in C23 mode, which mpsolve misses
+          cp $GITHUB_WORKSPACE/patches/mpsolve-c23-bool.patch libraries/mpsolve/patch-3.2.3
+          sed -i 's/^# PATCHFILE = /PATCHFILE = /' libraries/mpsolve/Makefile.in
           cd BUILD/build
           ../../autogen.sh
           # OpenIndiana's libopenblas isn't linked against libgfortran

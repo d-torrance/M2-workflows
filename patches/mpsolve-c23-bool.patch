@@ -1,0 +1,28 @@
+Always use bool for mps_boolean in C
+
+GCC 13 and 14 make true and false keywords in -std=c2x/c23 mode but
+still report __STDC_VERSION__ as 202000L, so the check for 202311L
+misses them and types.h defines an enum with true and false as
+enumerators.  Rather than guess when they are keywords, include
+<stdbool.h> and use bool in every C mode, as C++ and C23 already do.
+
+This changes mps_boolean from an int-sized enum to bool for C code
+built before C23, which changes the layout of the public structs that
+contain it, but it also makes the library agree with C++ callers,
+which already see bool.
+
+--- mpsolve-3.2.3/include/mps/mps.h
++++ mpsolve-3.2.3/include/mps/mps.h
+@@ -25,9 +25,10 @@
+ #ifndef MPS_CORE_H_
+ #define MPS_CORE_H_
+ 
+-#if defined(__cplusplus) || __STDC_VERSION__ >= 202311L
+-#define __MPS_NOT_DEFINE_BOOL
++#ifndef __cplusplus
++#include <stdbool.h>
+ #endif
++#define __MPS_NOT_DEFINE_BOOL
+ 
+ #ifdef __MPS_MATLAB_MODE
+ #define __MPS_NOT_DEFINE_BOOL
