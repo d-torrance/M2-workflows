@@ -1,0 +1,59 @@
+name: OpenIndiana build
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 6 * * 5"
+
+jobs:
+  openindiana:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        release: ["202604", "202610"]
+    steps:
+      - uses: actions/checkout@v7
+      - name: Start OpenIndiana VM
+        uses: vmactions/openindiana-vm@v1
+        with:
+          release: ${{ matrix.release }}
+          mem: 12288
+      - name: Install dependencies
+        shell: openindiana {0}
+        run: |
+          # pkg exits with 4 when there is nothing to do
+          pkg install archiver/gnu-tar developer/boost developer/build/autoconf developer/build/automake-118 developer/build/gnu-make developer/build/libtool developer/build/pkgconf developer/gcc-14 developer/googletest developer/lexer/flex developer/parser/bison developer/versioning/git library/database/gdbm library/eigen3 library/gc library/gmp library/jansson library/libffi library/libxml2 library/math/openblas library/mpc library/mpfr library/readline-8 text/texinfo || [ $? -eq 4 ]
+      - name: Clone repository
+        shell: openindiana {0}
+        run: |
+          git clone https://github.com/Macaulay2/M2 -b development --depth 1 ~/M2
+      - name: Build Macaulay2
+        shell: openindiana {0}
+        run: |
+          export PATH=/usr/gnu/bin:$PATH
+          cd ~/M2/M2/BUILD/build
+          ../../autogen.sh
+          ../../configure --with-system-gc
+          gmake -j$(psrinfo | wc -l)
+      - name: Test Macaulay2
+        shell: openindiana {0}
+        run: |
+          export PATH=/usr/gnu/bin:$PATH
+          cd ~/M2/M2/BUILD/build
+          BIN=$(echo $PWD/usr-dist/*/bin)
+          $BIN/M2 --check 1
+          $BIN/M2 --check 2
+          $BIN/M2 --check 3
+      - name: Collect artifacts
+        if: always()
+        shell: openindiana {0}
+        run: |
+          mkdir -p $GITHUB_WORKSPACE/artifacts
+          cd ~/M2/M2/BUILD/build
+          gtar cf - config.log libraries/*/build/*/config.log usr-dist/common/share/doc/Macaulay2/*/example-output/*.errors /tmp/M2-*/*.tmp /tmp/M2-*/*.m2 | gtar xf - -C $GITHUB_WORKSPACE/artifacts || true
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: openindiana-${{ matrix.release }}-artifacts
+          path: artifacts
