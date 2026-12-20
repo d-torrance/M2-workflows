@@ -41,7 +41,9 @@ jobs:
           sed -i 's/^# PATCHFILE = /PATCHFILE = /' libraries/mpsolve/Makefile.in
           # oneTBB passes GNU ld options that the illumos linker rejects
           cp $GITHUB_WORKSPACE/patches/onetbb-sunos-ld.patch libraries/tbb/patch-2023.2.0
-          sed -i 's|^include ../Makefile.library|PATCHFILE = @abs_srcdir@/patch-$(VERSION)\n&|' libraries/tbb/Makefile.in
+          # msolve's len_t clashes with the one in illumos's <sys/types.h>
+          cp $GITHUB_WORKSPACE/patches/msolve-len-t.patch libraries/msolve/patch-0.11.0
+          sed -i 's|^include ../Makefile.library|PATCHFILE = @abs_srcdir@/patch-$(VERSION)\n&|' libraries/tbb/Makefile.in libraries/msolve/Makefile.in
           # gfan uses the BSD u_int64_t and u_int16_t, which illumos lacks
           cat $GITHUB_WORKSPACE/patches/gfan-stdint.patch >> libraries/gfan/patch-0.8beta
           cd BUILD/build

@@ -1,0 +1,26 @@
+Rename len_t so it doesn't clash with illumos's
+
+illumos and Solaris define len_t in <sys/types.h> as a 64-bit type, so
+msolve's own typedef of len_t conflicts with it.  Include <sys/types.h>
+before defining msolve's len_t, then map the name to msolve_len_t, so
+msolve uses its own type everywhere without touching the system's.
+
+--- msolve-0.11.0/src/neogb/data.h
++++ msolve-0.11.0/src/neogb/data.h
+@@ -23,6 +23,7 @@
+ #define GB_DATA_H
+ 
+ #include <stdint.h>
++#include <sys/types.h>
+ #include <stdlib.h>
+ #include <stdio.h>
+ #include <gmp.h>
+@@ -81,6 +82,8 @@
+ typedef uint32_t rba_t;  /* reducer binary array */
+ typedef uint32_t ind_t;  /* index in hash table structure */
+ typedef uint32_t sdm_t;  /* short divmask for faster divisibility checks */
++/* illumos and Solaris already define len_t in <sys/types.h> */
++#define len_t msolve_len_t
+ typedef uint32_t len_t;  /* length type for different structures */
+ typedef uint16_t exp_t;  /* exponent type */
+ typedef int32_t deg_t;   /* (total) degree of polynomial */
