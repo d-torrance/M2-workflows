@@ -32,7 +32,11 @@ jobs:
         shell: openindiana {0}
         run: |
           export PATH=/usr/gnu/bin:$PATH
-          cd ~/M2/M2/BUILD/build
+          cd ~/M2/M2
+          # flint's profiler.c assumes any Unix besides Linux and macOS is a BSD
+          cp $GITHUB_WORKSPACE/patches/flint-profiler-unix.patch libraries/flint/patch-3.6.0
+          sed -i 's/^# PATCHFILE = /PATCHFILE = /' libraries/flint/Makefile.in
+          cd BUILD/build
           ../../autogen.sh
           # OpenIndiana's libopenblas isn't linked against libgfortran
           ../../configure --with-system-gc --with-boost-libdir=/usr/lib/amd64 --with-blas="-lopenblas -lgfortran -lquadmath" CPPFLAGS=-I/usr/include/jansson

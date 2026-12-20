@@ -1,0 +1,38 @@
+Fall back to getrusage for memory usage on other Unix systems
+
+fprint_memory_usage is built on every Unix, but outside Linux and macOS
+it assumes a BSD: it includes <sys/resource.h> only for the BSDs and
+macOS, and reads virt and rss with the BSDs' sysctl(KERN_PROC).  So
+profiler.c fails to compile elsewhere, e.g. on illumos.  Include
+<sys/resource.h> on the other Unix systems too, and on them report only
+the peak RSS from getrusage, leaving virt and rss at 0.
+
+--- flint-3.6.0/src/generic_files/profiler.c
++++ flint-3.6.0/src/generic_files/profiler.c
+@@ -20,6 +20,8 @@
+ #elif defined(__APPLE__)
+ # include <mach/mach.h>
+ # include <sys/resource.h>
++#elif defined(__unix__) && !defined(__linux__)
++# include <sys/resource.h>
+ #endif
+ #if defined(__FreeBSD__) || defined(__DragonFly__)
+ # include <sys/user.h>
+@@ -175,7 +177,7 @@
+ #  endif
+     virt = info.virtual_size;
+     rss = info.resident_size;
+-# else /* BSD */
++# elif defined(__FreeBSD__) || defined(__DragonFly__) || defined(__NetBSD__) || defined(__OpenBSD__)
+     /* ChatJippity generated */
+     struct kinfo_proc kp;
+     size_t len = sizeof(struct kinfo_proc);
+@@ -193,6 +195,8 @@
+     virt = kp.p_vm_map_size;
+     rss = kp.p_vm_rssize * getpagesize();
+ #  endif
++# else /* other Unix: only the peak RSS, from getrusage */
++    rsspeak *= 1024; /* given in kilobytes */
+ # endif /* non-Linux OS */
+ 
+     sprint_size(line + 15, virt);
