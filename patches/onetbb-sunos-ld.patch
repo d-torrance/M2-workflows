@@ -1,0 +1,29 @@
+Don't pass GNU ld options when linking with gcc on illumos and Solaris
+
+gcc there uses the system linker, which accepts neither --version-script
+nor -z relro and -z noexecstack, so linking libtbb fails.  Skip the
+version script, as for MinGW, and the -z options on SunOS.
+
+--- oneTBB-2023.2.0/cmake/compilers/GNU.cmake
++++ oneTBB-2023.2.0/cmake/compilers/GNU.cmake
+@@ -13,7 +13,7 @@
+ # See the License for the specific language governing permissions and
+ # limitations under the License.
+ 
+-if (MINGW)
++if (MINGW OR CMAKE_SYSTEM_NAME STREQUAL "SunOS")
+     set(TBB_LINK_DEF_FILE_FLAG "")
+     set(TBB_DEF_FILE_PREFIX "")
+ elseif (APPLE)
+@@ -113,8 +113,9 @@
+ endif ()
+ set(TBB_LIB_COMPILE_FLAGS ${TBB_LIB_COMPILE_FLAGS} $<$<NOT:$<VERSION_LESS:${CMAKE_CXX_COMPILER_VERSION},8.0>>:-fstack-clash-protection>)
+ 
+-# -z switch is not supported on MacOS and MinGW
+-if (NOT APPLE AND NOT MINGW)
++# -z switch is not supported on MacOS and MinGW, and the illumos and
++# Solaris linkers don't know these -z options
++if (NOT APPLE AND NOT MINGW AND NOT CMAKE_SYSTEM_NAME STREQUAL "SunOS")
+     set(TBB_LIB_LINK_FLAGS ${TBB_LIB_LINK_FLAGS} -Wl,-z,relro,-z,now,-z,noexecstack)
+ endif()
+ if (NOT CMAKE_CXX_FLAGS MATCHES "_FORTIFY_SOURCE")
