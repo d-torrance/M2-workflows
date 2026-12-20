@@ -42,6 +42,8 @@ jobs:
           # oneTBB passes GNU ld options that the illumos linker rejects
           cp $GITHUB_WORKSPACE/patches/onetbb-sunos-ld.patch libraries/tbb/patch-2023.2.0
           sed -i 's|^include ../Makefile.library|PATCHFILE = @abs_srcdir@/patch-$(VERSION)\n&|' libraries/tbb/Makefile.in
+          # gfan uses the BSD u_int64_t and u_int16_t, which illumos lacks
+          cat $GITHUB_WORKSPACE/patches/gfan-stdint.patch >> libraries/gfan/patch-0.8beta
           cd BUILD/build
           ../../autogen.sh
           # OpenIndiana's libopenblas isn't linked against libgfortran
