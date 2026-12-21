@@ -77,6 +77,7 @@ jobs:
         run: |
           mkdir -p $GITHUB_WORKSPACE/artifacts
           cd ~/M2/M2/BUILD/build
+          find . -name core -type f -exec pstack {} \;
           gtar cf - config.log libraries/*/build/*/config.log usr-dist/common/share/doc/Macaulay2/*/example-output/*.errors /tmp/M2-*/*.tmp /tmp/M2-*/*.m2 | gtar xf - -C $GITHUB_WORKSPACE/artifacts || true
       - name: Upload artifacts
         if: always()
