@@ -1,0 +1,33 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Doug Torrance <dtorrance9@gatech.edu>
+Date: Sun, 20 Dec 2026 22:33:21 -0500
+Subject: [PATCH] Include config.h in monoid.hpp before checking HAVE_ALLOCA_H
+
+monoid.hpp includes <alloca.h> only if HAVE_ALLOCA_H is defined, but
+that comes from config.h, which monoid.hpp doesn't include.  Files that
+reach monoid.hpp before anything else includes config.h, such as
+BasicPolyList.cpp, then skip <alloca.h>.  That goes unnoticed where
+<stdlib.h> also declares alloca, as with glibc and the BSDs, but on
+illumos alloca is only declared in <alloca.h>, so the ALLOCATE_EXPONENTS
+macro fails to compile.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ M2/Macaulay2/e/monoid.hpp | 1 +
+ 1 file changed, 1 insertion(+)
+
+diff --git a/M2/Macaulay2/e/monoid.hpp b/M2/Macaulay2/e/monoid.hpp
+index ecf8a45d1a..e6d77e9669 100644
+--- a/M2/Macaulay2/e/monoid.hpp
++++ b/M2/Macaulay2/e/monoid.hpp
+@@ -2,6 +2,7 @@
+ #ifndef M2_MONOID_HPP
+ #define M2_MONOID_HPP
+ 
++#include <M2/config.h>
+ #ifdef HAVE_ALLOCA_H
+ #include <alloca.h>  // for alloca
+ #endif
+-- 
+2.43.0
+
