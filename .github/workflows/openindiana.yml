@@ -45,10 +45,11 @@ jobs:
           cd ~/M2/M2
           # flint's profiler.c assumes any Unix besides Linux and macOS is a BSD
           cp $GITHUB_WORKSPACE/patches/flint-profiler-unix.patch libraries/flint/patch-3.6.0
-          sed -i 's/^# PATCHFILE = /PATCHFILE = /' libraries/flint/Makefile.in
           # gcc 14 makes true and false keywords in C23 mode, which mpsolve misses
           cp $GITHUB_WORKSPACE/patches/mpsolve-c23-bool.patch libraries/mpsolve/patch-3.2.3
-          sed -i 's/^# PATCHFILE = /PATCHFILE = /' libraries/mpsolve/Makefile.in
+          # nauty's makefile ignores the CPPFLAGS its configure checks used
+          cp $GITHUB_WORKSPACE/patches/nauty-cppflags.patch libraries/nauty/patch-2_9_3
+          sed -i 's/^# PATCHFILE = /PATCHFILE = /' libraries/flint/Makefile.in libraries/mpsolve/Makefile.in libraries/nauty/Makefile.in
           # oneTBB passes GNU ld options that the illumos linker rejects
           cp $GITHUB_WORKSPACE/patches/onetbb-sunos-ld.patch libraries/tbb/patch-2023.2.0
           # msolve's len_t clashes with the one in illumos's <sys/types.h>

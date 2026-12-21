@@ -1,0 +1,21 @@
+Use the CPPFLAGS that configure was given
+
+makefile.in compiles with ${CPPFLAGS} but never sets it from configure,
+so it only takes effect if CPPFLAGS is also in the environment when
+make runs.  configure's checks can then see different headers from the
+build.  On illumos, for example, -D_REENTRANT makes <stdio.h> declare
+getc_unlocked and putc_unlocked, so configure decides not to declare
+them in nauty.h, and the build without -D_REENTRANT fails with an
+implicit declaration of putc_unlocked.  Substitute CPPFLAGS like CC and
+CFLAGS.
+
+--- nauty2_9_3/makefile.in
++++ nauty2_9_3/makefile.in
+@@ -4,6 +4,7 @@
+ 
+ SHELL=@SHELL@
+ CC=@CC@
++CPPFLAGS=@CPPFLAGS@
+ CFLAGS=@CFLAGS@ @MORECFLAGS@
+ CCC=${CC} ${CPPFLAGS} ${CFLAGS}
+ LDFLAGS=@LDFLAGS@ @LIBS@
