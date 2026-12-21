@@ -46,7 +46,14 @@ jobs:
           BIN=$(echo $PWD/usr-dist/*/bin)
           $BIN/M2 --check 1
           $BIN/M2 --check 2
-          $BIN/M2 --check 3
+          if [ ${{ matrix.os }} = macos-15-intel ]; then
+            # --check 3 doesn't fit in the Intel runner's 6 hours, so, like
+            # Debian's CI, just check packages that use third-party software
+            printf 'check "%s"\n' CohomCalg ForeignFunctions FourTiTwo gfanInterface Msolve Nauty NautyGraphs Normaliz PALPInterface Python SemidefiniteProgramming Topcom > $RUNNER_TEMP/check-packages.m2
+            $BIN/M2 --script $RUNNER_TEMP/check-packages.m2
+          else
+            $BIN/M2 --check 3
+          fi
       - name: Collect artifacts
         if: always()
         run: |
