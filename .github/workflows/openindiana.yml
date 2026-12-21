@@ -56,6 +56,9 @@ jobs:
           sed -i 's|^include ../Makefile.library|PATCHFILE = @abs_srcdir@/patch-$(VERSION)\n&|' libraries/tbb/Makefile.in libraries/msolve/Makefile.in
           # gfan uses the BSD u_int64_t and u_int16_t, which illumos lacks
           cat $GITHUB_WORKSPACE/patches/gfan-stdint.patch >> libraries/gfan/patch-0.8beta
+          # palp's site refuses connections; Debian's orig tarball is identical
+          wget -q -O BUILD/tarfiles/palp-2.21.tar.gz https://deb.debian.org/debian/pool/main/p/palp/palp_2.21.orig.tar.gz
+          echo "7e4a7bf219998a844c0bcce0a176e49d0743cb4b505a0e195329bf2ec196ddd7  BUILD/tarfiles/palp-2.21.tar.gz" | sha256sum -c
           cd BUILD/build
           ../../autogen.sh
           # OpenIndiana's libopenblas isn't linked against libgfortran, and
