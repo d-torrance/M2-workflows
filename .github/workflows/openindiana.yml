@@ -37,7 +37,7 @@ jobs:
         run: |
           git clone https://github.com/Macaulay2/M2 -b development --depth 1 ~/M2
           P=$GITHUB_WORKSPACE/patches
-          git -C ~/M2 apply $P/etc-release-issue.patch $P/monoid-config-h.patch
+          git -C ~/M2 apply $P/etc-release-issue.patch $P/monoid-config-h.patch $P/changedirectory-example.patch
       - name: Build Macaulay2
         shell: openindiana {0}
         run: |

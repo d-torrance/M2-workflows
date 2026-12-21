@@ -1,0 +1,40 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Doug Torrance <dtorrance9@gatech.edu>
+Date: Mon, 21 Dec 2026 09:00:56 -0500
+Subject: [PATCH] Change back to the original directory in the
+ changeDirectory example
+
+The example changed into a temporary directory and stayed there.  On
+exit, the end function in m2/files.m2 removes M2's temporary directory,
+and illumos refuses to remove the current working directory, so M2
+exited with an error and the example failed.  Change back at the end.
+
+This only fixes the example.  A wider fix would have that end function
+leave the temporary directory first if the current directory is inside
+it, which would also cover user code that does the same.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ M2/Macaulay2/packages/Macaulay2Doc/ov_system.m2 | 2 ++
+ 1 file changed, 2 insertions(+)
+
+diff --git a/M2/Macaulay2/packages/Macaulay2Doc/ov_system.m2 b/M2/Macaulay2/packages/Macaulay2Doc/ov_system.m2
+index 2d31720a12..6b94ae79c9 100644
+--- a/M2/Macaulay2/packages/Macaulay2Doc/ov_system.m2
++++ b/M2/Macaulay2/packages/Macaulay2Doc/ov_system.m2
+@@ -704,10 +704,12 @@ doc ///
+     Text
+       Change the current working directory to @VAR "dir"@.
+     Example
++      oldDir = currentDirectory();
+       dir = temporaryFileName()
+       makeDirectory dir
+       changeDirectory dir
+       currentDirectory()
++      changeDirectory oldDir
+     Text
+       If @VAR "dir"@ is omitted, then the current working directory
+       is changed to the user's home directory.
+-- 
+2.43.0
+
