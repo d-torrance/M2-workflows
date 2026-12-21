@@ -58,8 +58,9 @@ jobs:
           cat $GITHUB_WORKSPACE/patches/gfan-stdint.patch >> libraries/gfan/patch-0.8beta
           cd BUILD/build
           ../../autogen.sh
-          # OpenIndiana's libopenblas isn't linked against libgfortran
-          ../../configure --with-boost-libdir=/usr/lib/amd64 --with-blas="-lopenblas -lgfortran -lquadmath" CPPFLAGS=-I/usr/include/jansson
+          # OpenIndiana's libopenblas isn't linked against libgfortran, and
+          # illumos only makes errno thread-local with _REENTRANT
+          ../../configure --with-boost-libdir=/usr/lib/amd64 --with-blas="-lopenblas -lgfortran -lquadmath" CPPFLAGS="-I/usr/include/jansson -D_REENTRANT"
           gmake -j$(psrinfo | wc -l)
       - name: Test Macaulay2
         shell: openindiana {0}
