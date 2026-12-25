@@ -37,6 +37,11 @@ jobs:
           # mpsolve's cluster analysis unlocks mutexes from other threads
           cp $GITHUB_WORKSPACE/patches/mpsolve-mcluster-wait.patch libraries/mpsolve/patch-3.2.3
           sed -i '' 's/^# PATCHFILE = /PATCHFILE = /' libraries/mpsolve/Makefile.in
+          # msolve 0.12 expects arb inside flint 3, but FreeBSD's flint2 is 2.9 with a separate arb
+          cp $GITHUB_WORKSPACE/patches/msolve-flint2-arb.patch libraries/msolve/patch-0.12.0
+          sed -i '' '/^PRECONFIGURE/i\
+          PATCHFILE = @abs_srcdir@/patch-$(VERSION)
+          ' libraries/msolve/Makefile.in
           cd BUILD/build
           ../../autogen.sh
           # FreeBSD's nauty is built with -march=native and dies with SIGILL without AVX-512
