@@ -27,7 +27,7 @@ jobs:
         run: |
           git clone https://github.com/Macaulay2/M2 -b development --depth 1 ~/M2
           P=$GITHUB_WORKSPACE/patches
-          git -C ~/M2 apply $P/system-gc-threads.patch $P/freebsd-trace-signal.patch $P/system-cddlib-gfan.patch $P/foreignsymbol-opterr.patch
+          git -C ~/M2 apply $P/system-gc-threads.patch $P/system-cddlib-gfan.patch $P/foreignsymbol-opterr.patch
       - name: Build Macaulay2
         shell: freebsd {0}
         run: |
