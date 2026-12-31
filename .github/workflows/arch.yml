@@ -25,10 +25,7 @@ jobs:
       - name: Test Macaulay2
         run: |
           cd M2/M2/BUILD/build
-          BIN=$(echo $PWD/usr-dist/*/bin)
-          $BIN/M2 --check 1
-          $BIN/M2 --check 2
-          $BIN/M2 --check 3
+          make -C Macaulay2 check -k -Otarget -j$(nproc)
       - name: Upload artifacts
         if: always()
         uses: actions/upload-artifact@v7
@@ -38,5 +35,6 @@ jobs:
             M2/M2/BUILD/build/config.log
             M2/M2/BUILD/build/libraries/*/build/*/config.log
             M2/M2/BUILD/build/usr-dist/common/share/doc/Macaulay2/*/example-output/*.errors
+            M2/M2/BUILD/build/Macaulay2/tests/*/*.errors
             /tmp/M2-*/*.tmp
             /tmp/M2-*/*.m2

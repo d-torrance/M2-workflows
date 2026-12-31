@@ -51,17 +51,14 @@ jobs:
         shell: freebsd {0}
         run: |
           cd ~/M2/M2/BUILD/build
-          BIN=$(echo $PWD/usr-dist/*/bin)
-          $BIN/M2 --check 1
-          $BIN/M2 --check 2
-          $BIN/M2 --check 3
+          gmake -C Macaulay2 check -k -Otarget -j$(sysctl -n hw.ncpu)
       - name: Collect artifacts
         if: always()
         shell: freebsd {0}
         run: |
           mkdir -p $GITHUB_WORKSPACE/artifacts
           cd ~/M2/M2/BUILD/build
-          tar cf - config.log libraries/*/build/*/config.log usr-dist/common/share/doc/Macaulay2/*/example-output/*.errors /tmp/M2-*/*.tmp /tmp/M2-*/*.m2 | tar xf - -C $GITHUB_WORKSPACE/artifacts || true
+          tar cf - config.log libraries/*/build/*/config.log usr-dist/common/share/doc/Macaulay2/*/example-output/*.errors Macaulay2/tests/*/*.errors /tmp/M2-*/*.tmp /tmp/M2-*/*.m2 | tar xf - -C $GITHUB_WORKSPACE/artifacts || true
       - name: Upload artifacts
         if: always()
         uses: actions/upload-artifact@v7

@@ -43,23 +43,18 @@ jobs:
       - name: Test Macaulay2
         run: |
           cd ~/M2/M2/BUILD/build
-          BIN=$(echo $PWD/usr-dist/*/bin)
-          $BIN/M2 --check 1
-          $BIN/M2 --check 2
           if [ ${{ matrix.os }} = macos-15-intel ]; then
-            # --check 3 doesn't fit in the Intel runner's 6 hours, so, like
-            # Debian's CI, just check packages that use third-party software
-            printf 'check "%s"\n' CohomCalg ForeignFunctions FourTiTwo gfanInterface Msolve Nauty NautyGraphs Normaliz PALPInterface Python SemidefiniteProgramming Topcom > $RUNNER_TEMP/check-packages.m2
-            $BIN/M2 --script $RUNNER_TEMP/check-packages.m2
-          else
-            $BIN/M2 --check 3
+            # checking every package doesn't fit in the Intel runner's 6 hours,
+            # so, like Debian's CI, just check those that use third-party software
+            set -- PACKAGES="CohomCalg ForeignFunctions FourTiTwo gfanInterface Msolve Nauty NautyGraphs Normaliz PALPInterface Python SemidefiniteProgramming Topcom"
           fi
+          gmake -C Macaulay2 check -k -Otarget -j$(sysctl -n hw.ncpu) "$@"
       - name: Collect artifacts
         if: always()
         run: |
           mkdir -p $GITHUB_WORKSPACE/artifacts
           cd ~/M2/M2/BUILD/build
-          tar cf - config.log libraries/*/build/*/config.log usr-dist/common/share/doc/Macaulay2/*/example-output/*.errors $TMPDIR/M2-*/*.tmp $TMPDIR/M2-*/*.m2 | tar xf - -C $GITHUB_WORKSPACE/artifacts || true
+          tar cf - config.log libraries/*/build/*/config.log usr-dist/common/share/doc/Macaulay2/*/example-output/*.errors Macaulay2/tests/*/*.errors $TMPDIR/M2-*/*.tmp $TMPDIR/M2-*/*.m2 | tar xf - -C $GITHUB_WORKSPACE/artifacts || true
       - name: Upload artifacts
         if: always()
         uses: actions/upload-artifact@v7
