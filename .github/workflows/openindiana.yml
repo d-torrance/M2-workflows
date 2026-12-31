@@ -52,7 +52,9 @@ jobs:
           cp $GITHUB_WORKSPACE/patches/mpsolve-c23-bool.patch libraries/mpsolve/patch-3.2.3
           # nauty's makefile ignores the CPPFLAGS its configure checks used
           cp $GITHUB_WORKSPACE/patches/nauty-cppflags.patch libraries/nauty/patch-2_9_3
-          sed -i 's/^# PATCHFILE = /PATCHFILE = /' libraries/flint/Makefile.in libraries/mpsolve/Makefile.in libraries/nauty/Makefile.in
+          # bdwgc puts its heap at 1 GB, where it blocks malloc's from growing
+          cp $GITHUB_WORKSPACE/patches/bdwgc-solaris-heap-start.patch libraries/gc/patch-8.2.12
+          sed -i 's/^# PATCHFILE = /PATCHFILE = /' libraries/flint/Makefile.in libraries/mpsolve/Makefile.in libraries/nauty/Makefile.in libraries/gc/Makefile.in
           # oneTBB passes GNU ld options that the illumos linker rejects
           cp $GITHUB_WORKSPACE/patches/onetbb-sunos-ld.patch libraries/tbb/patch-2023.2.0
           # msolve's len_t clashes with the one in illumos's <sys/types.h>

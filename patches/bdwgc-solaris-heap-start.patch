@@ -1,0 +1,22 @@
+Move the GC heap out of malloc's way on 64-bit Solaris
+
+On Solaris and illumos, the collector maps its heap at 0x40000000 and
+up.  malloc's heap grows up from the data segment with brk, so it runs
+into the collector's just below 1 GB, and malloc fails however much
+memory is free.  Start much higher on 64-bit systems.
+
+--- bdwgc-8.2.12/include/private/gcconfig.h
++++ bdwgc-8.2.12/include/private/gcconfig.h
+@@ -1127,7 +1127,11 @@
+         /* excessive blacklisting.  Sbrk is unusable since it       */
+         /* doesn't interact correctly with the system malloc.       */
+ #   endif
+-#   ifdef USE_MMAP
++#   if defined(USE_MMAP) && defined(_LP64)
++      /* Leave malloc's heap, which grows up from the data segment, */
++      /* more than 1 GB.                                            */
++#     define HEAP_START (ptr_t)0x4000000000
++#   elif defined(USE_MMAP)
+ #     define HEAP_START (ptr_t)0x40000000
+ #   else
+ #     define HEAP_START DATAEND
