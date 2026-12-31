@@ -5,8 +5,8 @@ msolve's own typedef of len_t conflicts with it.  Include <sys/types.h>
 before defining msolve's len_t, then map the name to msolve_len_t, so
 msolve uses its own type everywhere without touching the system's.
 
---- msolve-0.11.0/src/neogb/data.h
-+++ msolve-0.11.0/src/neogb/data.h
+--- msolve-0.12.0/src/neogb/data.h
++++ msolve-0.12.0/src/neogb/data.h
 @@ -23,6 +23,7 @@
  #define GB_DATA_H
  
