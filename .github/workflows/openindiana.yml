@@ -42,6 +42,9 @@ jobs:
         shell: openindiana {0}
         run: |
           export PATH=/usr/gnu/bin:$PATH
+          # OpenBLAS otherwise allocates 128 MB for each of 64 threads, which
+          # illumos must reserve again on every fork
+          export OPENBLAS_NUM_THREADS=1
           cd ~/M2/M2
           # flint's profiler.c assumes any Unix besides Linux and macOS is a BSD
           cp $GITHUB_WORKSPACE/patches/flint-profiler-unix.patch libraries/flint/patch-3.6.0
@@ -70,6 +73,7 @@ jobs:
         shell: openindiana {0}
         run: |
           export PATH=/usr/gnu/bin:$PATH
+          export OPENBLAS_NUM_THREADS=1
           cd ~/M2/M2/BUILD/build
           BIN=$(echo $PWD/usr-dist/*/bin)
           $BIN/M2 --check 1
