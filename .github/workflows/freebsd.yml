@@ -46,8 +46,7 @@ jobs:
           ../../autogen.sh
           # FreeBSD's nauty is built with -march=native and dies with SIGILL without AVX-512
           ../../configure --with-system-gc --enable-build-libraries=nauty CPPFLAGS=-I/usr/local/include LDFLAGS=-L/usr/local/lib
-          # msolve's AVX-512 code needs flint 3, but FreeBSD's flint2 is 2.9
-          ax_cv_have_avx512f_ext=no gmake -j$(sysctl -n hw.ncpu)
+          gmake -j$(sysctl -n hw.ncpu)
       - name: Test Macaulay2
         shell: freebsd {0}
         run: |
