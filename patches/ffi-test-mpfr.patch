@@ -1,0 +1,22 @@
+Open mpfr rather than mpfi in the ForeignFunctions tests
+
+M2 builds mpfi as a static library when the system doesn't have it, so
+there may be no shared mpfi to open.
+
+diff --git a/M2/Macaulay2/packages/ForeignFunctions.m2 b/M2/Macaulay2/packages/ForeignFunctions.m2
+index 086f7516ac..6435ec7881 100644
+--- a/M2/Macaulay2/packages/ForeignFunctions.m2
++++ b/M2/Macaulay2/packages/ForeignFunctions.m2
+@@ -2658,9 +2658,9 @@ assert BinaryOperation(symbol ===, value value describe x,
+ assert BinaryOperation(symbol ===, value value toExternalString x,
+     hashTable{"a" => 5, "b" => numeric pi, "c" => "Hello, world!"})
+ 
+-mpfi = openSharedLibrary "mpfi"
+-assert instance(value describe mpfi, SharedLibrary)
+-assert instance(value toExternalString mpfi, SharedLibrary)
++mpfr = openSharedLibrary "mpfr"
++assert instance(value describe mpfr, SharedLibrary)
++assert instance(value toExternalString mpfr, SharedLibrary)
+ ///
+ 
+ TEST ///
