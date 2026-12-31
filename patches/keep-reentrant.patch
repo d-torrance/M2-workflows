@@ -1,0 +1,19 @@
+Don't undefine _REENTRANT
+
+illumos only makes errno thread-local when _REENTRANT is defined.  With
+it undefined, scclib.c reads the main thread's errno rather than the
+interpreter thread's, so system errors are reported as "no system error
+indication found".
+
+diff --git a/M2/Macaulay2/d/types.h b/M2/Macaulay2/d/types.h
+index 10a3a8db9f..c4a0ebe9a0 100644
+--- a/M2/Macaulay2/d/types.h
++++ b/M2/Macaulay2/d/types.h
+@@ -12,7 +12,6 @@
+ #include <limits.h>		/* to get PATH_MAX */
+ 
+ #undef _POSIX_THREAD_SAFE_FUNCTIONS
+-#undef _REENTRANT
+ 
+ #if WITH_NEWLINE_CRLF
+ #define NEWLINE "\r\n"
