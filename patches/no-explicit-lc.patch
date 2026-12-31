@@ -1,0 +1,21 @@
+Don't link M2-binary with an explicit -lc
+
+The compiler driver already links libc, after libgcc_s.  On illumos both
+libraries export the _Unwind_* functions, and an explicit -lc puts libc
+ahead of libgcc_s.  A C++ exception is then thrown by libgcc_s's unwinder
+but resumed by libc's, which segfaults.
+
+diff --git a/M2/Macaulay2/bin/Makefile.in b/M2/Macaulay2/bin/Makefile.in
+index 2b1b6ff..273d685 100644
+--- a/M2/Macaulay2/bin/Makefile.in
++++ b/M2/Macaulay2/bin/Makefile.in
+@@ -122,9 +122,6 @@ ifeq (@MYSQL@,yes)
+ M2_LIBRARIES += -L/usr/lib/mysql -lmysqlclient
+ endif
+ M2_LIBRARIES += -lm
+-ifneq (@host_os@,mingw32)
+-M2_LIBRARIES += -lc
+-endif
+ 
+ clean::; rm -f $(EXEFILE) timestamp.o
+ @pre_bindir@ : ; $(MKDIR_P) "$@"
