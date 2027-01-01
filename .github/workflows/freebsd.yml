@@ -45,7 +45,8 @@ jobs:
           cd BUILD/build
           ../../autogen.sh
           # FreeBSD's nauty is built with -march=native and dies with SIGILL without AVX-512
-          ../../configure --with-system-gc --enable-build-libraries=nauty CPPFLAGS=-I/usr/local/include LDFLAGS=-L/usr/local/lib
+          # FreeBSD's csdp uses the reference BLAS and LAPACK, and SumsOfSquares's tests fail with them
+          ../../configure --with-system-gc --enable-build-libraries="nauty csdp" CPPFLAGS=-I/usr/local/include LDFLAGS=-L/usr/local/lib
           gmake -j$(sysctl -n hw.ncpu)
       - name: Test Macaulay2
         shell: freebsd {0}
