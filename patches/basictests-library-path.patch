@@ -1,0 +1,17 @@
+Set LD_LIBRARY_PATH for the basic tests
+
+They run M2-binary directly rather than through the M2 script, so it
+can't find shared libraries that M2 built, like TBB's.
+
+diff --git a/M2/Macaulay2/m2/basictests/Makefile.in b/M2/Macaulay2/m2/basictests/Makefile.in
+index 35fe20cc37..2f14e12923 100644
+--- a/M2/Macaulay2/m2/basictests/Makefile.in
++++ b/M2/Macaulay2/m2/basictests/Makefile.in
+@@ -11,6 +11,7 @@ endif
+ 
+ include $(DOTS)/../include/config.Makefile
+ VPATH = @srcdir@
++export LD_LIBRARY_PATH := $(BUILTLIBPATH)/lib:$(LD_LIBRARY_PATH)
+ 
+ CPPFLAGS := -I$(DOTS)/../include $(CPPFLAGS) 
+ CPPFLAGS += -I$(DOTS)/../libraries/final/include
