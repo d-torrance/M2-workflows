@@ -32,6 +32,7 @@ jobs:
           git -C ~/M2 apply $GITHUB_WORKSPACE/patches/system-cddlib-gfan.patch
           # temporary until Macaulay2/M2#4848 is merged
           git -C ~/M2 apply $GITHUB_WORKSPACE/patches/ffi-library-paths.patch
+          git -C ~/M2 apply $GITHUB_WORKSPACE/patches/signbit-double.patch
       - name: Build Macaulay2
         run: |
           cd ~/M2/M2/BUILD/build

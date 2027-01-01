@@ -1,0 +1,19 @@
+Convert to double before calling std::signbit
+
+ARingRR's elements are wrapped doubles, and std::signbit is a template
+in older versions of libc++, including Xcode 16.4's, so it doesn't
+convert them.
+
+diff --git a/M2/Macaulay2/e/unit-tests/ARingRRTest.cpp b/M2/Macaulay2/e/unit-tests/ARingRRTest.cpp
+index 6eb3f715b0..e00265a351 100644
+--- a/M2/Macaulay2/e/unit-tests/ARingRRTest.cpp
++++ b/M2/Macaulay2/e/unit-tests/ARingRRTest.cpp
+@@ -578,7 +578,7 @@ TEST(ARingRR, negativeZeroRoundTrip)
+   R.set_from_double(a, -0.0);
+   R.to_ring_elem(r, a);
+   R.from_ring_elem(b, r);
+-  EXPECT_TRUE(std::signbit(b));
++  EXPECT_TRUE(std::signbit(static_cast<double>(b)));
+   EXPECT_TRUE(R.is_zero(b));
+ }
+ 
