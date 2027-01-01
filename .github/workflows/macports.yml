@@ -46,8 +46,9 @@ jobs:
           cd ~/M2/M2/BUILD/build
           if [ ${{ matrix.os }} = macos-15-intel ]; then
             # checking every package doesn't fit in the Intel runner's 6 hours,
-            # so, like Debian's CI, just check those that use third-party software
-            set -- PACKAGES="CohomCalg ForeignFunctions FourTiTwo gfanInterface Msolve Nauty NautyGraphs Normaliz PALPInterface Python SemidefiniteProgramming Topcom"
+            # so, like Debian's CI, just check those that use third-party software;
+            # it's also too slow for some of the tests' default CPU time limits
+            set -- PACKAGES="CohomCalg ForeignFunctions FourTiTwo gfanInterface Msolve Nauty NautyGraphs Normaliz PALPInterface Python SemidefiniteProgramming Topcom" TLIMIT=1200
           fi
           gmake -C Macaulay2 check -k -Otarget -j$(sysctl -n hw.ncpu) "$@"
       - name: Collect artifacts
